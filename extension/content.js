@@ -215,7 +215,7 @@ function applyTileFilter(rules, subs) {
   // allowed the picked list is empty, so don't test it for truthiness.
   const channels =
     rules?.youtubeChannels && /(^|\.)youtube\.com$/.test(location.hostname)
-      ? rules.youtubeChannels.join() + (rules.youtubeSubscriptions ? `|subs:${subs?.status}:${subs?.ids?.length}:${subs?.at}` : "")
+      ? rules.youtubeChannels.join() + ((rules.youtubeSubscriptionsNeeded ?? rules.youtubeSubscriptions) ? `|subs:${subs?.status}:${subs?.ids?.length}:${subs?.at}` : "")
       : null;
   if (channels === tileRules) return;
   tileRules = channels;
@@ -301,7 +301,7 @@ async function readSubscriptions() {
 
 async function maybeReadSubscriptions(rules) {
   // Only on www.youtube.com: the mobile site renders a different page.
-  if (!rules?.youtubeSubscriptions || subsLoading || location.hostname !== "www.youtube.com") return;
+  if (!(rules?.youtubeSubscriptionsNeeded ?? rules?.youtubeSubscriptions) || subsLoading || location.hostname !== "www.youtube.com") return;
   const { ytSubs, ytSubsClaim } = await api.storage.local.get(["ytSubs", "ytSubsClaim"]);
   const age = ytSubs ? Date.now() - ytSubs.at : Infinity;
   if (age < (ytSubs?.status === "ok" ? SUBS_MAX_AGE : SUBS_RETRY)) return;

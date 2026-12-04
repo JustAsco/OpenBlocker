@@ -81,7 +81,7 @@ async function fetchRules() {
     // Block-page views for the statistics, sent until the app has them.
     const hits = Object.entries(pendingHits).slice(0, 50);
     if (hits.length) params.set("bh", hits.map(([d, n]) => `${d}*${n}`).join(","));
-    if (lastRules?.youtubeSubscriptions) {
+    if (lastRules?.youtubeSubscriptionsNeeded ?? lastRules?.youtubeSubscriptions) {
       const subs = await subscriptions();
       if (subs) params.set("ys", subs.status === "ok" ? String(subs.ids.length) : "-1");
     }
@@ -335,19 +335,35 @@ async function storeSubscriptions(msg) {
   await api.storage.local.set({ ytSubs: next });
 }
 
-/** Channels whose videos may play right now (picked ones plus subscriptions), or null without a restriction. */
-async function allowedChannels({ waitForSubscriptions = false } = {}) {
-  const picked = current?.youtubeChannels;
-  if (!picked) return null;
-  if (!current.youtubeSubscriptions) return picked;
-  let subs = await subscriptions();
-  // Right after YouTube opens, the content script is still reading them:
-  // wait a little rather than blocking a video from a subscribed channel.
-  for (let i = 0; !subs && waitForSubscriptions && i < 20; i++) {
-    await new Promise((r) => setTimeout(r, 500));
-    subs = await subscriptions();
+/**
+ * What a channel must pass to play: one list of allowed channels per active
+ * block list that restricts YouTube (its picked channels, plus your
+ * subscriptions where that list allows them). A channel plays only if every
+ * one allows it, so two blocks together are as strict as both. null = no
+ * restriction.
+ */
+async function channelRules({ waitForSubscriptions = false } = {}) {
+  if (!current?.youtubeChannels) return null;
+  // An older app sends one combined list.
+  const rules = current.youtubeChannelRules?.length ? current.youtubeChannelRules : [{ channels: current.youtubeChannels, subscriptions: !!current.youtubeSubscriptions }];
+  let ids = [];
+  if (rules.some((r) => r.subscriptions)) {
+    let subs = await subscriptions();
+    // Right after YouTube opens, the content script is still reading them:
+    // wait a little rather than blocking a video from a subscribed channel.
+    for (let i = 0; !subs && waitForSubscriptions && i < 20; i++) {
+      await new Promise((r) => setTimeout(r, 500));
+      subs = await subscriptions();
+    }
+    if (subs?.status === "ok" || subs?.ids?.length) ids = subs.ids;
   }
-  return subs?.status === "ok" || subs?.ids?.length ? [...picked, ...subs.ids] : picked;
+  return rules.map((r) => (r.subscriptions ? [...r.channels, ...ids] : [...r.channels]));
+}
+
+/** Does every rule from channelRules() allow this channel? */
+async function allowedByAll(channel, rules) {
+  for (const allowed of rules) if (!(await channelAllowed(channel, allowed))) return false;
+  return true;
 }
 
 async function channelAllowed(channel, allowed) {
@@ -379,8 +395,8 @@ function channelPageOf(url) {
 
 /** While channels are restricted, a channel page that isn't allowed shows the block page. */
 async function checkChannelPage(tabId, url, channel) {
-  const allowed = await allowedChannels({ waitForSubscriptions: true });
-  if (!allowed || (await channelAllowed(channel, allowed))) return;
+  const allowed = await channelRules({ waitForSubscriptions: true });
+  if (!allowed || (await allowedByAll(channel, allowed))) return;
   const tab = await api.tabs.get(tabId).catch(() => null);
   if (!tab || channelPageOf(tab.url) !== channel || !current?.youtubeChannels) return;
   const last = lastRedirect.get(tabId);
@@ -394,11 +410,11 @@ async function checkVideo(tabId, url) {
   if (page) return checkChannelPage(tabId, url, page);
   const videoId = current?.youtubeChannels && videoIdOf(url);
   if (!videoId) return;
-  const allowed = await allowedChannels({ waitForSubscriptions: true });
+  const allowed = await channelRules({ waitForSubscriptions: true });
   if (!allowed) return;
   const channel = (await lookupVideo(videoId)) ?? pageChannels.get(videoId);
   // Unknown yet: the content script reports it once the page shows it.
-  if (!channel || (await channelAllowed(channel, allowed))) return;
+  if (!channel || (await allowedByAll(channel, allowed))) return;
   const tab = await api.tabs.get(tabId).catch(() => null);
   if (!tab || videoIdOf(tab.url) !== videoId || !current?.youtubeChannels) return;
   // Several checks can finish for the same navigation: redirect once.
@@ -410,13 +426,13 @@ async function checkVideo(tabId, url) {
 
 /** For the content script: which thumbnails may be shown ("c:<channel>" or "v:<video id>" keys). */
 async function tilesAllowed(keys) {
-  const allowed = await allowedChannels({ waitForSubscriptions: true });
+  const allowed = await channelRules({ waitForSubscriptions: true });
   const out = {};
   await Promise.all(
     keys.slice(0, 200).map(async (key) => {
       if (!allowed) return (out[key] = true);
       const channel = key.startsWith("c:") ? key.slice(2) : ((await lookupVideo(key.slice(2))) ?? pageChannels.get(key.slice(2)));
-      out[key] = !!channel && (await channelAllowed(channel, allowed));
+      out[key] = !!channel && (await allowedByAll(channel, allowed));
     }),
   );
   return out;
@@ -438,11 +454,11 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   } else if (msg?.type === "channel-allowed" && typeof msg.channel === "string") {
     // For the block page: may this channel play now (e.g. subscriptions loaded meanwhile)?
-    allowedChannels()
+    channelRules()
       .then((allowed) => {
         if (!allowed) return true;
         const channel = normalizeChannel(msg.channel);
-        return channel ? channelAllowed(channel, allowed) : false;
+        return channel ? allowedByAll(channel, allowed) : false;
       })
       .then(sendResponse, () => sendResponse(false));
     return true;
@@ -457,11 +473,11 @@ api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   } else if (msg?.type === "yt-embed" && typeof msg.videoId === "string") {
     // A YouTube player embedded on another website: may this video play?
     (async () => {
-      const allowed = await allowedChannels({ waitForSubscriptions: true });
+      const allowed = await channelRules({ waitForSubscriptions: true });
       if (!allowed) return { allowed: true };
       const channel = await lookupVideo(msg.videoId);
       // Unknown channel while channels are restricted: don't play it.
-      return { allowed: !!channel && (await channelAllowed(channel, allowed)), channel };
+      return { allowed: !!channel && (await allowedByAll(channel, allowed)), channel };
     })().then(sendResponse, () => sendResponse({ allowed: false }));
     return true;
   } else if (msg?.type === "yt-tiles" && Array.isArray(msg.keys)) {

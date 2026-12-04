@@ -101,7 +101,7 @@ src-tauri/
 - [x] **Settings presets**: Relaxed / Balanced / Strict / Super strict, instead of setting every option by hand
 - [ ] Extension: publish to the Chrome Web Store and Firefox Add-ons (`python3 dev/package_extension.py` builds the zip; needs developer accounts)
 - [x] **Short videos**: built-in "Short videos" category plus hiding Shorts/Reels in feeds
-- [x] **YouTube channel allowlist** per block list
+- [x] **YouTube channel allowlist** per block list. When several active blocks restrict YouTube, only channels every one of them allows can play, so starting another block never opens up more channels
 - [x] Channel allowlist also hides thumbnails and recommendations of other channels, so YouTube only shows allowed channels
 - [x] **Subscribed channels**: allow the channels you're subscribed to. The extension reads your "All subscriptions" page (`youtube.com/feed/channels`) in your signed-in browser every 30 minutes; no Google API key or sign-in in OpenBlocker needed. While a locked block runs, new subscriptions don't count
 - [x] Extension updates itself when the app ships a newer version (store installs ask the store); the app shows when it's outdated

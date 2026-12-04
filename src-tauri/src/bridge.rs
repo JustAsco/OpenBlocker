@@ -103,11 +103,18 @@ pub struct Rules {
     /// Names of the active lists, shown on the block page.
     pub lists: Vec<String>,
     /// When set, YouTube videos may only play from these channels
-    /// (`@handle`, `UC…` id, `c/name` or `user/name`).
+    /// (`@handle`, `UC…` id, `c/name` or `user/name`): the ones every
+    /// restricting list allows. Kept for older extensions and the block page.
     pub youtube_channels: Option<Vec<String>>,
+    /// The exact rule: one entry per restricting list; a channel plays only
+    /// if every entry allows it (picked, or subscribed where allowed).
+    pub youtube_channel_rules: Vec<openblocker_core::engine::ChannelRule>,
     /// While `youtube_channels` is set: channels the user is subscribed to
-    /// may play too.
+    /// may play too (only when every restricting list allows that; kept for
+    /// older extensions).
     pub youtube_subscriptions: bool,
+    /// Some restricting list counts subscriptions, so the extension reads them.
+    pub youtube_subscriptions_needed: bool,
     /// Subscriptions are allowed by a locked block: refreshing them may drop
     /// channels but never add new ones.
     pub youtube_subscriptions_locked: bool,
