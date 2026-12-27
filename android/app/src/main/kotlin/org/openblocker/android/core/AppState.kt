@@ -31,8 +31,12 @@ data class AppState(
     val categories: Set<String> = setOf("social"),
     /** The user's own websites (normalised domains), newest first. */
     val sites: List<String> = emptyList(),
+    /** Package names of the user's own choice of apps; categories bring more. */
+    val apps: Set<String> = emptySet(),
     val block: Block? = null,
     val unlockText: UnlockSettings = UnlockSettings(),
+    /** The user is fine with blocking websites only and doesn't want to be asked for more permissions. */
+    val websitesOnly: Boolean = false,
 ) {
     fun activeBlock(now: Long): Block? = block?.takeIf { it.isActive(now) }
 
@@ -42,6 +46,9 @@ data class AppState(
     /** Domains to block; each one covers its subdomains. */
     fun domains(catalog: Catalog): Set<String> =
         categories.mapNotNull(catalog::category).flatMapTo(sites.toMutableSet()) { it.domains }
+
+    fun blocksApp(app: String, isGame: Boolean, catalog: Catalog): Boolean =
+        app in apps || categories.mapNotNull(catalog::category).any { app in it.apps || (isGame && it.includesGames) }
 
     // Changes. Each returns the new state, or null when a locked block forbids it: while locked,
     // the block can get longer, stricter and cover more, never the other way round.
@@ -83,10 +90,17 @@ data class AppState(
     fun removeSite(domain: String, now: Long): AppState? =
         if (isLocked(now) && domain in sites) null else copy(sites = sites - domain)
 
+    fun addApp(app: String): AppState = copy(apps = apps + app, websitesOnly = false)
+
+    fun removeApp(app: String, now: Long): AppState? =
+        if (isLocked(now) && app in apps) null else copy(apps = apps - app)
+
     fun toJson(): String = JSONObject()
         .put("version", 1)
         .put("categories", JSONArray(categories.sorted()))
         .put("sites", JSONArray(sites))
+        .put("apps", JSONArray(apps.sorted()))
+        .put("websitesOnly", websitesOnly)
         .put("unlockText", JSONObject().put("style", unlockText.style.id).put("length", unlockText.length))
         .apply {
             block?.let {
@@ -103,6 +117,8 @@ data class AppState(
             return AppState(
                 categories = strings("categories")?.toSet() ?: default.categories,
                 sites = strings("sites")?.mapNotNull(Domains::normalize)?.distinct() ?: default.sites,
+                apps = strings("apps")?.toSet() ?: default.apps,
+                websitesOnly = o.optBoolean("websitesOnly"),
                 block = o.optJSONObject("block")?.let { b ->
                     val endsAt = if (b.isNull("endsAt")) null else b.getLong("endsAt")
                     // The first version only knew "locked": true or false.

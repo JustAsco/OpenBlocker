@@ -3,7 +3,7 @@
 **A modern, free and open-source distraction blocker for your PC.**
 Block websites and apps on a schedule, run Pomodoro focus sessions, or freeze your whole computer, with no subscription and no license key.
 
-> Status: early MVP (v0.1). Windows first, plus a small [Android app](#android-app) that blocks websites. Linux/macOS are planned (the core is already cross-platform).
+> Status: early MVP (v0.1). Windows first, plus a small [Android app](#android-app) that blocks websites and apps. Linux/macOS are planned (the core is already cross-platform).
 
 ## Features
 
@@ -43,25 +43,30 @@ If you made a lock you can't live with (say, a locked schedule that runs 24/7), 
 
 ## Android app
 
-A small app of its own (Android 8 or newer, in `android/`) that does one thing: block websites, in every browser on the phone.
+A small app of its own (Android 8 or newer, in `android/`) that does one thing: block websites, in every browser on the phone, and apps.
 
-- Pick from the same built-in categories as on the PC, and add your own websites. Each one is blocked with all its subdomains.
+- Pick from the same built-in categories as on the PC, and add your own websites and apps. A website is blocked with all its subdomains. Categories include the matching apps: “Social media” blocks instagram.com and the Instagram app, “Gaming” every game on the phone.
+- Opening a blocked app shows a block screen instead.
 - Block for 25 minutes up to 8 hours, for the rest of the day, or until you turn it off.
-- *Flexible* blocks can be stopped any time. *Type to unlock* ones only after typing a long text: random characters or sentences about why you want to stop early, 20 to 500 characters, letter by letter (no pasting, suggestions or swiping). *Locked* ones can't be stopped in the app before the time is up. Blocks of the last two kinds can be extended, and you can add websites but not remove any.
+- *Flexible* blocks can be stopped any time. *Type to unlock* ones only after typing a long text: random characters or sentences about why you want to stop early, 20 to 500 characters, letter by letter (no pasting, suggestions or swiping). *Locked* ones can't be stopped in the app before the time is up. Blocks of the last two kinds can be extended, and you can add websites and apps but not remove any.
 - A running block continues after restarting the phone or updating the app.
 
 **It works offline.** No account, no sync, no statistics, no downloads: the app never contacts a server of its own accord, and it isn't connected to the desktop app.
 
 **Why does it need VPN and internet permission?** Android lets an app block websites in all browsers only through its VPN feature. There is no VPN server: OpenBlocker only receives the phone's DNS lookups (“what's the address of reddit.com?”) and answers “doesn't exist” for blocked websites. It passes every other lookup on to the DNS server your network uses anyway, and that is the only thing it uses the internet permission for. All other traffic bypasses the app. A test fails the build if any other part of the app opens a connection, and another if it asks for a further permission.
 
+**Blocking apps needs two more permissions**, which you grant in Android's settings. *Usage access* lets OpenBlocker see which app is open; it looks twice a second while a block is running and the screen is on, compares the app with your block list, and stores nothing. *Display over other apps* lets it open the block screen. Without them, only websites are blocked. On Android 15 and newer, apps from outside a store first need *Allow restricted settings* in their app info; OpenBlocker shows you where.
+
 **Install:** download the `.apk` from the [releases](https://github.com/JustAsco/OpenBlocker/releases) on your phone, open it, and allow your browser or file manager to install apps when Android asks. The app isn't in the Play Store, so Play Protect may warn you about it.
 
 **What it can't do:**
 
-- Block parts of websites (`youtube.com/shorts`) or apps. Apps are only affected as far as they use blocked websites.
+- Block parts of websites (`youtube.com/shorts`).
+- Close a blocked app: it moves to the background, where music keeps playing, and a video in a small floating window stays open. Its notifications still arrive. Apps in a work profile or a “secure folder” aren't covered.
+- Block the home screen, the phone app and Android's settings. They're left out on purpose, so you can always make a call and change your mind.
 - Block websites in a browser where you picked a “secure DNS” provider yourself; the browser then looks websites up on its own.
 - Work together with another VPN (Android allows only one at a time) or with a provider set under *Private DNS* in Android's network settings. *Automatic* is fine; the app tells you if it isn't.
-- Hold you against your will: turning the VPN off in Android's settings, changing the clock or uninstalling the app ends a locked block too.
+- Hold you against your will: turning the VPN off or taking the permissions away in Android's settings, changing the clock or uninstalling the app ends a locked block too.
 
 ## Development
 
@@ -125,6 +130,7 @@ android/                 The Android app; uses core/catalog.json and core/texts.
   app/src/main/kotlin/org/openblocker/android/
     core/                Domains, categories, lock rules and unlock texts (unit-tested)
     vpn/                 The DNS filter; DnsRelay.kt is the only code that opens connections
+    apps/                Installed apps, the permissions for blocking them, and the watcher that does it
     ui/                  Screens
 ```
 
@@ -167,8 +173,8 @@ android/                 The Android app; uses core/catalog.json and core/texts.
 - [x] **User accounts** (optional): sign in with email and password and upload/download lists, categories, schedules, limits and settings (Supabase; downloads are refused during locked blocks)
 - [ ] Automatic sync and end-to-end encryption of the synced data
 - [ ] Sign in with Google; email confirmation and password reset (need an SMTP server for the Supabase project)
-- [x] **Android app** that blocks websites, completely offline (see [above](#android-app))
-- [ ] Android app: weekly schedule, blocking apps
+- [x] **Android app** that blocks websites and apps, completely offline (see [above](#android-app))
+- [ ] Android app: weekly schedule
 - [ ] **iOS app**, and phone apps synced with the desktop (needs user accounts), so you can, for example, lock your phone from your PC. Far in the future: phones only allow this through their parental-control/Screen Time APIs
 
 Contributions are very welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and the [CLA](CLA.md). Open an issue to discuss bigger changes.

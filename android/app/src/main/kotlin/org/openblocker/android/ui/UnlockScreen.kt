@@ -179,7 +179,8 @@ private class OnlyTyping(private val onEdit: (refused: Boolean) -> Unit) : Input
 /** Names one of the blocked things for the sentences; all of them could be a long list. */
 @Composable
 private fun nameOfBlocked(blocker: Blocker, state: AppState): String =
-    blocker.catalog.categories.find { it.id in state.categories }?.label() ?: state.sites.firstOrNull()?.let(Domains::display).orEmpty()
+    blocker.catalog.categories.find { it.id in state.categories }?.label() ?: state.sites.firstOrNull()?.let(Domains::display)
+        ?: state.apps.firstOrNull()?.let(blocker.installed::name).orEmpty()
 
 private fun createText(blocker: Blocker, state: AppState, block: Block, language: String, name: String): String {
     val now = System.currentTimeMillis()

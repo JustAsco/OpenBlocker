@@ -10,6 +10,8 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import org.openblocker.android.apps.AppAccess
+import org.openblocker.android.ui.countLabel
 import org.openblocker.android.ui.formatTime
 
 object Notifications {
@@ -29,11 +31,12 @@ object Notifications {
     fun blocking(context: Context, blocker: Blocker): Notification {
         createChannels(context)
         val state = blocker.state.value
-        val count = state.domains(blocker.catalog).size
+        val apps = if (AppAccess.check(context).granted) blocker.blockedApps(state, blocker.apps.value).size else 0
+        val count = countLabel(context.resources, state.domains(blocker.catalog).size, apps)
         val endsAt = state.block?.endsAt
         val privateDns = blocker.privateDnsProvider()
         val title = if (privateDns == null) {
-            context.resources.getQuantityString(R.plurals.notification_blocking, count, count)
+            context.getString(R.string.notification_blocking, count)
         } else {
             context.getString(R.string.private_dns_blocking_title)
         }

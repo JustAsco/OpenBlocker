@@ -3,18 +3,22 @@
     <string name="app_name" translatable="false">OpenBlocker</string>
 
     <string name="tab_block">Block</string>
-    <string name="tab_websites">Websites</string>
+    <string name="tab_list">Block list</string>
 
     <!-- Status -->
     <string name="nothing_blocked">Nothing blocked</string>
-    <string name="nothing_blocked_hint">Every website is reachable right now.</string>
+    <string name="nothing_blocked_hint">Every website and app is available right now.</string>
     <string name="blocking_now">Blocking now</string>
     <string name="always_on">Always on</string>
     <string name="until_time">until %1$s</string>
     <string name="until_turned_off">until you turn it off</string>
-    <plurals name="websites_blocked">
+    <plurals name="websites">
         <item quantity="one">%1$d website</item>
         <item quantity="other">%1$d websites</item>
+    </plurals>
+    <plurals name="apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
     </plurals>
     <string name="extend">15 min</string>
     <string name="extend_description">Extend by 15 minutes</string>
@@ -27,7 +31,7 @@
     <!-- Quick block -->
     <string name="quick_block">Quick block</string>
     <string name="what">What</string>
-    <string name="nothing_selected">No websites chosen yet</string>
+    <string name="nothing_selected">Nothing chosen yet</string>
     <string name="choose">Choose</string>
     <string name="how_long">For how long</string>
     <string name="minutes">%1$d min</string>
@@ -58,7 +62,7 @@
     <string name="start_blocking">Start blocking</string>
 
     <string name="lock_title">Lock it until %1$s?</string>
-    <string name="lock_text">Until then you can\'t stop or shorten the block here, and you can add websites but not remove any. Restarting the phone doesn\'t end it.</string>
+    <string name="lock_text">Until then you can\'t stop or shorten the block here, and you can add websites and apps but not remove any. Restarting the phone doesn\'t end it.</string>
     <string name="lock_confirm">Lock it</string>
     <string name="go_back">Go back</string>
 
@@ -94,10 +98,18 @@
     <string name="part_of_site">Only whole websites can be blocked on the phone, not parts of them.</string>
     <string name="block_all_of">Block all of %1$s</string>
     <string name="no_own_sites">None yet. A website is blocked with everything that belongs to it, like m.reddit.com.</string>
-    <string name="remove_site">Remove %1$s</string>
-    <string name="locked_list_text">While the block is running, you can add websites, but not remove any.</string>
+    <string name="remove_entry">Remove %1$s</string>
+    <string name="locked_list_text">While the block is running, you can add websites and apps, but not remove any.</string>
+    <string name="your_apps">Your apps</string>
+    <string name="no_own_apps">None yet. Apps that belong to a category below are blocked with it.</string>
+    <string name="choose_apps">Choose apps</string>
+    <string name="search_apps">Search apps</string>
+    <string name="no_app_found">No app found</string>
+    <string name="by_category">Blocked by a category</string>
+    <string name="done">Done</string>
     <string name="categories">Categories</string>
-    <string name="locked_list">Locked until %1$s: you can add websites, but not remove any.</string>
+    <string name="apps_on_phone">Apps: %1$s</string>
+    <string name="locked_list">Locked until %1$s: you can add websites and apps, but not remove any.</string>
     <string name="category_social">Social media</string>
     <string name="category_video">Video &amp; streaming</string>
     <string name="category_gaming">Gaming</string>
@@ -107,18 +119,32 @@
     <string name="category_music">Music</string>
     <string name="category_gambling">Gambling</string>
     <string name="category_adult">Adult</string>
+    <string name="category_browsers">Web browsers</string>
+
+    <!-- Blocking apps -->
+    <string name="access_title">Apps aren\'t blocked yet</string>
+    <string name="access_text">To block apps too, OpenBlocker needs two permissions. What it sees with them never leaves this phone.</string>
+    <string name="access_usage">Usage access</string>
+    <string name="access_usage_text">To see which app is open</string>
+    <string name="access_overlay">Display over other apps</string>
+    <string name="access_overlay_text">To show the block screen on top of it</string>
+    <string name="access_restricted">If Android calls this a “restricted setting”: open the app info, tap the three dots at the top right and choose “Allow restricted settings”. Then try again here.</string>
+    <string name="open_app_info">Open app info</string>
+    <string name="websites_only">Only block websites</string>
+    <string name="allow">Allow</string>
+    <string name="allowed">Allowed</string>
+    <string name="blocked_title">%1$s is blocked</string>
+    <string name="go_home">Go to the home screen</string>
+    <string name="open_openblocker">Open OpenBlocker</string>
 
     <!-- Help -->
     <string name="help_title">A website still opens?</string>
-    <string name="help_text">• Reload the page: it may have been loaded before the block.\n• If you picked a “secure DNS” provider in your browser\'s privacy settings, turn it off there. The browser looks websites up on its own otherwise.\n• Apps are only blocked as far as they use the blocked websites. Some have ways of their own.</string>
+    <string name="help_text">• Reload the page: it may have been loaded before the block.\n• If you picked a “secure DNS” provider in your browser\'s privacy settings, turn it off there. The browser looks websites up on its own otherwise.\n• Apps that aren\'t on your block list are only affected as far as they use the blocked websites.</string>
     <string name="offline_note">Works entirely on this phone: no account, no servers, no statistics.</string>
     <string name="version">OpenBlocker %1$s · open source (AGPL-3.0)</string>
 
     <!-- Notifications -->
     <string name="channel_blocking">Running block</string>
     <string name="channel_interrupted">Blocking was interrupted</string>
-    <plurals name="notification_blocking">
-        <item quantity="one">Blocking %1$d website</item>
-        <item quantity="other">Blocking %1$d websites</item>
-    </plurals>
+    <string name="notification_blocking">Blocking %1$s</string>
 </resources>

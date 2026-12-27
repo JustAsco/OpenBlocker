@@ -25,6 +25,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.openblocker.android.Notifications
+import org.openblocker.android.apps.AppWatcher
 import org.openblocker.android.blocker
 import org.openblocker.android.core.coversHost
 import java.net.DatagramSocket
@@ -32,10 +33,11 @@ import java.net.InetSocketAddress
 import java.net.Socket
 
 /**
- * Blocks websites by answering DNS lookups, i.e. where every program on the phone asks for a
- * website's address. Android offers this only through its VPN interface, but nothing is tunnelled
- * anywhere: only packets to one made-up DNS server address reach this service, all other traffic
- * takes its normal way and never passes through here.
+ * Runs a block. Apps are up to the [AppWatcher]; this class blocks websites by answering DNS
+ * lookups, i.e. where every program on the phone asks for a website's address. Android offers this
+ * only through its VPN interface, but nothing is tunnelled anywhere: only packets to one made-up
+ * DNS server address reach this service, all other traffic takes its normal way and never passes
+ * through here.
  *
  * It runs while a block is running and follows [org.openblocker.android.Blocker.state]; there are
  * no commands to give it.
@@ -45,6 +47,7 @@ class BlockerVpnService : VpnService() {
     private val main = Handler(Looper.getMainLooper())
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var following: Job? = null
+    private val watcher by lazy { AppWatcher(this, blocker) }
 
     private var tunnel: Tunnel? = null
     private var tunnelDomains: Set<String> = emptySet()
@@ -103,7 +106,15 @@ class BlockerVpnService : VpnService() {
             stop()
             return START_NOT_STICKY
         }
-        if (following == null) following = scope.launch { blocker.state.collect { refresh() } } else refresh()
+        if (following == null) {
+            following = scope.launch {
+                launch { blocker.loadApps() }
+                launch { blocker.apps.collect { if (tunnel != null) showNotification() } } // it counts them
+                blocker.state.collect { refresh() }
+            }
+        } else {
+            refresh()
+        }
         return START_STICKY
     }
 
@@ -128,6 +139,7 @@ class BlockerVpnService : VpnService() {
             main.removeCallbacks(reopenLater)
             main.postDelayed(reopenLater, 1_500)
         }
+        watcher.start(scope)
         showNotification()
     }
 
@@ -200,6 +212,7 @@ class BlockerVpnService : VpnService() {
     private fun close() {
         following?.cancel()
         following = null
+        watcher.stop()
         main.removeCallbacksAndMessages(null)
         tunnel?.close()
         tunnel = null

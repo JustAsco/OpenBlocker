@@ -47,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -54,9 +55,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openblocker.android.Blocker
 import org.openblocker.android.BuildConfig
 import org.openblocker.android.R
+import org.openblocker.android.apps.AppAccess
 import org.openblocker.android.core.AppState
 import org.openblocker.android.core.Block
 import org.openblocker.android.core.Category
@@ -92,6 +95,7 @@ fun HomeScreen(
     blocker: Blocker,
     state: AppState,
     filtering: Boolean,
+    access: AppAccess,
     now: Long,
     padding: PaddingValues,
     withPermission: (() -> Unit) -> Unit,
@@ -100,21 +104,28 @@ fun HomeScreen(
 ) {
     val block = state.activeBlock(now)
     val privateDns = remember(now / 2000) { blocker.privateDnsProvider() }
+    val installed by blocker.apps.collectAsStateWithLifecycle()
+    val apps = blocker.blockedApps(state, installed)
+    // What a block covers right now: apps only with the permissions.
+    val count = Count(state.domains(blocker.catalog).size, if (access.granted) apps.size else 0)
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Header()
         if (privateDns != null) PrivateDnsCard(privateDns, blocking = block != null && filtering)
+        if (apps.isNotEmpty() && !access.granted && !state.websitesOnly) {
+            AppAccessCard(access, onWebsitesOnly = { blocker.update { it.copy(websitesOnly = true) } })
+        }
         when {
             block == null -> {
                 IdleCard()
-                QuickBlockCard(blocker, state, now, possible = privateDns == null, withPermission, onChoose)
+                QuickBlockCard(blocker, state, now, count, possible = privateDns == null, withPermission, onChoose)
             }
             else -> {
                 val paused = rememberPaused(filtering)
                 if (paused) PausedCard { withPermission(blocker::startFiltering) }
-                ActiveCard(blocker, state, block, now, paused, onUnlock)
+                ActiveCard(blocker, block, now, count, paused, onUnlock)
             }
         }
         HelpCard()
@@ -182,9 +193,8 @@ private fun openNetworkSettings(context: Context) {
 }
 
 @Composable
-private fun ActiveCard(blocker: Blocker, state: AppState, block: Block, now: Long, paused: Boolean, onUnlock: () -> Unit) = Card {
+private fun ActiveCard(blocker: Blocker, block: Block, now: Long, count: Count, paused: Boolean, onUnlock: () -> Unit) = Card {
     val context = LocalContext.current
-    val count = state.domains(blocker.catalog).size
     val endsAt = block.endsAt
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(Modifier.size(10.dp).clip(CircleShape).background(if (paused) Amber else MaterialTheme.colorScheme.tertiary))
@@ -198,7 +208,7 @@ private fun ActiveCard(blocker: Blocker, state: AppState, block: Block, now: Lon
     )
     val until = if (endsAt == null) stringResource(R.string.until_turned_off) else stringResource(R.string.until_time, formatTime(context, endsAt))
     Text(
-        until + " · " + pluralStringResource(R.plurals.websites_blocked, count, count),
+        until + " · " + count.label(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     if (endsAt != null) {
@@ -240,6 +250,7 @@ private fun QuickBlockCard(
     blocker: Blocker,
     state: AppState,
     now: Long,
+    count: Count,
     possible: Boolean,
     withPermission: (() -> Unit) -> Unit,
     onChoose: () -> Unit,
@@ -248,7 +259,6 @@ private fun QuickBlockCard(
     var wanted by rememberSaveable { mutableStateOf(Lock.NONE) }
     var confirming by rememberSaveable { mutableStateOf(false) }
     val lock = if (wanted == Lock.TIMER && duration == Duration.ALWAYS) Lock.NONE else wanted
-    val count = state.domains(blocker.catalog).size
 
     fun start() = withPermission {
         // From now, not from when the button was pressed: the permission dialogs can take a while.
@@ -261,12 +271,12 @@ private fun QuickBlockCard(
     SectionLabel(stringResource(R.string.what))
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            if (count == 0) {
+            if (state.categories.isEmpty() && state.sites.isEmpty() && state.apps.isEmpty()) {
                 Text(stringResource(R.string.nothing_selected))
             } else {
                 Text(chosen(blocker, state), maxLines = 3)
                 Text(
-                    pluralStringResource(R.plurals.websites_blocked, count, count),
+                    count.label(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -304,7 +314,7 @@ private fun QuickBlockCard(
     Spacer(Modifier.height(20.dp))
     GradientButton(
         stringResource(R.string.start_blocking) + " · " + duration.label(),
-        enabled = possible && count > 0,
+        enabled = possible && count.isAnything,
         onClick = { if (lock == Lock.TIMER) confirming = true else start() },
     )
 
@@ -373,11 +383,21 @@ private fun UnlockTextSettings(settings: UnlockSettings, onChange: (UnlockSettin
     )
 }
 
+/** How much is blocked. */
+private data class Count(val websites: Int, val apps: Int) {
+    val isAnything: Boolean get() = websites + apps > 0
+
+    /** "25 websites, 3 apps" */
+    @Composable
+    fun label(): String = countLabel(LocalResources.current, websites, apps)
+}
+
 /** "Social media, News & forums, reddit.com" */
 @Composable
 private fun chosen(blocker: Blocker, state: AppState): String {
     val categories = blocker.catalog.categories.filter { it.id in state.categories }.map { it.label() }
-    return (categories + state.sites.map(Domains::display)).joinToString()
+    val apps = remember(state.apps) { state.apps.map(blocker.installed::name) }
+    return (categories + state.sites.map(Domains::display) + apps).joinToString()
 }
 
 @Composable
@@ -391,6 +411,7 @@ fun Category.label(): String = when (id) {
     "music" -> stringResource(R.string.category_music)
     "gambling" -> stringResource(R.string.category_gambling)
     "adult" -> stringResource(R.string.category_adult)
+    "browsers" -> stringResource(R.string.category_browsers)
     else -> name // added to the catalog later
 }
 

@@ -80,7 +80,24 @@
           "name": "Imgur"
         }
       ],
-      "apps": []
+      "apps": [],
+      "androidApps": [
+        "com.instagram.android",
+        "com.instagram.lite",
+        "com.zhiliaoapp.musically",
+        "com.facebook.katana",
+        "com.facebook.lite",
+        "com.twitter.android",
+        "com.reddit.frontpage",
+        "com.snapchat.android",
+        "com.linkedin.android",
+        "com.pinterest",
+        "com.tumblr",
+        "com.instagram.barcelona",
+        "xyz.blueskyweb.app",
+        "com.ninegag.android.app",
+        "com.imgur.mobile"
+      ]
     },
     {
       "id": "video",
@@ -152,6 +169,19 @@
           "exe": "Netflix.exe",
           "domain": "netflix.com"
         }
+      ],
+      "androidApps": [
+        "com.google.android.youtube",
+        "com.netflix.mediaclient",
+        "tv.twitch.android.app",
+        "com.amazon.avod.thirdpartyclient",
+        "com.disney.disneyplus",
+        "com.hulu.plus",
+        "com.wbd.stream",
+        "com.crunchyroll.crunchyroid",
+        "com.vimeo.android.videoapp",
+        "com.kick.mobile",
+        "com.dailymotion.dailymotion"
       ]
     },
     {
@@ -317,6 +347,12 @@
           "exe": "Overwatch.exe",
           "domain": "overwatch.blizzard.com"
         }
+      ],
+      "androidApps": [
+        "com.valvesoftware.android.steam.community",
+        "com.roblox.client",
+        "com.chess",
+        "org.lichess.mobileV2"
       ]
     },
     {
@@ -373,7 +409,17 @@
           "name": "Quora"
         }
       ],
-      "apps": []
+      "apps": [],
+      "androidApps": [
+        "com.cnn.mobile.android.phone",
+        "bbc.mobile.news.ww",
+        "com.nytimes.android",
+        "com.guardian",
+        "com.foxnews.android",
+        "de.spiegel.android.app.spon",
+        "com.netbiscuits.bild.android",
+        "com.quora.android"
+      ]
     },
     {
       "id": "shopping",
@@ -420,7 +466,16 @@
           ]
         }
       ],
-      "apps": []
+      "apps": [],
+      "androidApps": [
+        "com.amazon.mShop.android.shopping",
+        "com.ebay.mobile",
+        "com.alibaba.aliexpresshd",
+        "com.einnovation.temu",
+        "com.zzkko",
+        "com.etsy.android",
+        "de.zalando.mobile"
+      ]
     },
     {
       "id": "chat",
@@ -480,6 +535,14 @@
           "exe": "slack.exe",
           "domain": "slack.com"
         }
+      ],
+      "androidApps": [
+        "com.discord",
+        "org.telegram.messenger",
+        "com.whatsapp",
+        "com.whatsapp.w4b",
+        "org.thoughtcrime.securesms",
+        "com.facebook.orca"
       ]
     },
     {
@@ -507,6 +570,11 @@
           "exe": "Spotify.exe",
           "domain": "spotify.com"
         }
+      ],
+      "androidApps": [
+        "com.spotify.music",
+        "com.soundcloud.android",
+        "com.google.android.apps.youtube.music"
       ]
     },
     {
@@ -613,6 +681,22 @@
           "exe": "vivaldi.exe",
           "domain": "vivaldi.com"
         }
+      ],
+      "androidApps": [
+        "com.android.chrome",
+        "org.mozilla.firefox",
+        "com.microsoft.emmx",
+        "com.brave.browser",
+        "com.opera.browser",
+        "com.opera.mini.native",
+        "com.opera.gx",
+        "com.vivaldi.browser",
+        "com.sec.android.app.sbrowser",
+        "com.duckduckgo.mobile.android",
+        "org.mozilla.focus",
+        "org.torproject.torbrowser",
+        "com.chrome.beta",
+        "org.mozilla.firefox_beta"
       ]
     }
   ]

@@ -66,6 +66,15 @@ class AppStateTest {
     }
 
     @Test
+    fun `apps follow the same rules as websites`() {
+        val s = AppState().addApp("com.a").start(now, now + hour, Lock.TIMER)!!
+        assertNull(s.removeApp("com.a", now + 1))
+        assertNotNull("wasn't there", s.removeApp("com.b", now + 1))
+        assertEquals(setOf("com.a", "com.b"), s.addApp("com.b").apps)
+        assertEquals(emptySet<String>(), s.removeApp("com.a", now + hour)!!.apps)
+    }
+
+    @Test
     fun `a block with a text can be endless`() {
         val s = AppState().start(now, null, Lock.TEXT)!!
         assertNull(s.stop(now + 1000 * hour))
@@ -92,6 +101,7 @@ class AppStateTest {
         for (s in listOf(
             AppState(),
             AppState(categories = emptySet(), sites = listOf("b.com", "a.com")),
+            AppState(apps = setOf("com.a", "com.b"), websitesOnly = true),
             AppState().start(now, now + hour, Lock.TIMER)!!,
             AppState().start(now, null, Lock.NONE)!!,
             AppState(unlockText = UnlockSettings(UnlockStyle.REFLECTION, 250)).start(now, null, Lock.TEXT)!!,

@@ -19,6 +19,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -41,8 +42,11 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openblocker.android.Blocker
 import org.openblocker.android.R
+import org.openblocker.android.apps.AppAccess
+import org.openblocker.android.apps.InstalledApp
 import org.openblocker.android.core.AppState
 import org.openblocker.android.core.Category
 import org.openblocker.android.core.Domains
@@ -50,13 +54,14 @@ import org.openblocker.android.core.Lock
 import org.openblocker.android.core.SiteInput
 
 @Composable
-fun SitesScreen(blocker: Blocker, state: AppState, now: Long, padding: PaddingValues) {
+fun BlockListScreen(blocker: Blocker, state: AppState, access: AppAccess, now: Long, padding: PaddingValues, onPickApps: () -> Unit) {
     val locked = state.isLocked(now)
+    val installed by blocker.apps.collectAsStateWithLifecycle()
     Column(
         Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(padding),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(stringResource(R.string.tab_websites), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.tab_list), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         if (locked) {
             val block = state.activeBlock(now)
             IconText(
@@ -81,27 +86,52 @@ fun SitesScreen(blocker: Blocker, state: AppState, now: Long, padding: PaddingVa
                 )
             }
             for (site in state.sites) {
-                Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(Domains.display(site), Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    IconButton(onClick = { blocker.update { it.removeSite(site, System.currentTimeMillis()) } }, enabled = !locked) {
-                        Icon(
-                            painterResource(if (locked) R.drawable.ic_lock else R.drawable.ic_close),
-                            stringResource(R.string.remove_site, Domains.display(site)),
-                            Modifier.size(18.dp),
-                        )
-                    }
-                }
+                Entry(Domains.display(site), locked, onRemove = { blocker.update { it.removeSite(site, System.currentTimeMillis()) } })
             }
+        }
+        if (!access.granted && blocker.blockedApps(state, installed).isNotEmpty()) AppAccessCard(access, onWebsitesOnly = null)
+        Card {
+            Text(stringResource(R.string.your_apps), Modifier.padding(bottom = 4.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            if (state.apps.isEmpty()) {
+                Text(
+                    stringResource(R.string.no_own_apps),
+                    Modifier.padding(bottom = 8.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            val names = remember(state.apps, installed) { state.apps.associateWith(blocker.installed::name) }
+            for ((app, name) in names.entries.sortedBy { it.value.lowercase() }) {
+                Entry(name, locked, onRemove = { blocker.update { it.removeApp(app, System.currentTimeMillis()) } }) { AppIcon(blocker, app, 28.dp) }
+            }
+            OutlinedButton(onClick = onPickApps, Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.choose_apps)) }
         }
         Card {
             Text(stringResource(R.string.categories), Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             blocker.catalog.categories.forEachIndexed { i, category ->
                 if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 val on = category.id in state.categories
-                CategoryRow(category, on, enabled = !(locked && on)) { new ->
+                val apps = installed.filter { it.packageName in category.apps || (it.isGame && category.includesGames) }
+                CategoryRow(category, apps, on, enabled = !(locked && on)) { new ->
                     blocker.update { it.setCategory(category.id, new, System.currentTimeMillis()) }
                 }
             }
+        }
+    }
+}
+
+/** Something the user put on the list, with a button to take it off again. */
+@Composable
+private fun Entry(name: String, locked: Boolean, onRemove: () -> Unit, icon: (@Composable () -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        icon?.invoke()
+        Text(name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        IconButton(onClick = onRemove, enabled = !locked) {
+            Icon(
+                painterResource(if (locked) R.drawable.ic_lock else R.drawable.ic_close),
+                stringResource(R.string.remove_entry, name),
+                Modifier.size(18.dp),
+            )
         }
     }
 }
@@ -156,7 +186,7 @@ private fun AddSite(onAdd: (String) -> Unit) {
 }
 
 @Composable
-private fun CategoryRow(category: Category, on: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+private fun CategoryRow(category: Category, apps: List<InstalledApp>, on: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -169,12 +199,22 @@ private fun CategoryRow(category: Category, on: Boolean, enabled: Boolean, onCha
         Column(Modifier.weight(1f)) {
             Text(category.label(), style = MaterialTheme.typography.bodyLarge)
             Text(
-                category.sites.joinToString { it.name },
+                category.sites.map { it.name }.ifEmpty { category.programs }.joinToString(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (apps.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.apps_on_phone, apps.joinToString { it.name }),
+                    Modifier.padding(top = 2.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         Switch(checked = on, onCheckedChange = null, enabled = enabled)
     }

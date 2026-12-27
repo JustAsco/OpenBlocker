@@ -8,10 +8,14 @@ import android.os.Build
 import android.util.AtomicFile
 import android.util.Log
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
 import org.json.JSONException
+import org.openblocker.android.apps.InstalledApp
+import org.openblocker.android.apps.InstalledApps
 import org.openblocker.android.core.AppState
 import org.openblocker.android.core.Catalog
 import org.openblocker.android.core.UnlockTexts
@@ -28,6 +32,7 @@ val Context.blocker: Blocker get() = (applicationContext as OpenBlockerApp).bloc
 /** What to block and when, shared by the screens and the [BlockerVpnService], which does the blocking. */
 class Blocker(private val context: Context) {
     val catalog: Catalog = Catalog.parse(asset("catalog.json"))
+    val installed = InstalledApps(context)
     val unlockTexts: UnlockTexts by lazy { UnlockTexts.parse(asset("texts.json")) }
 
     private val file = AtomicFile(File(context.filesDir, "state.json"))
@@ -36,6 +41,18 @@ class Blocker(private val context: Context) {
 
     /** Is the filter really running? Android stops it when another VPN starts. Set by the service. */
     val filtering = MutableStateFlow(false)
+
+    private val _apps = MutableStateFlow<List<InstalledApp>>(emptyList())
+
+    /** The installed apps, once [loadApps] is done. */
+    val apps: StateFlow<List<InstalledApp>> = _apps.asStateFlow()
+
+    /** Looks which apps are installed. Takes a moment. */
+    suspend fun loadApps() = withContext(Dispatchers.IO) { _apps.value = installed.all() }
+
+    /** Those of [all] that [state] blocks. */
+    fun blockedApps(state: AppState, all: List<InstalledApp>): List<InstalledApp> =
+        all.filter { state.blocksApp(it.packageName, it.isGame, catalog) }
 
     private fun asset(name: String): String = context.assets.open(name).bufferedReader().use { it.readText() }
 
