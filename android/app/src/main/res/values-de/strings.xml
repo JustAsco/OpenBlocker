@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_block">Sperren</string>
+    <string name="tab_websites">Websites</string>
+
+    <string name="nothing_blocked">Nichts gesperrt</string>
+    <string name="nothing_blocked_hint">Gerade ist jede Website erreichbar.</string>
+    <string name="blocking_now">Jetzt gesperrt</string>
+    <string name="always_on">Immer an</string>
+    <string name="until_time">bis %1$s</string>
+    <string name="until_turned_off">bis du es ausschaltest</string>
+    <plurals name="websites_blocked">
+        <item quantity="one">%1$d Website</item>
+        <item quantity="other">%1$d Websites</item>
+    </plurals>
+    <string name="extend">15 Min.</string>
+    <string name="extend_description">Um 15 Minuten verlängern</string>
+    <string name="stop">Beenden</string>
+    <string name="locked_until">Festgelegt bis %1$s</string>
+    <string name="paused_title">Die Sperre ist unterbrochen</string>
+    <string name="paused_text">Der Filter wurde in den Android-Einstellungen ausgeschaltet oder ein anderes VPN hat ihn abgelöst. Android erlaubt nur eines gleichzeitig.</string>
+    <string name="turn_back_on">Wieder einschalten</string>
+
+    <string name="quick_block">Schnellsperre</string>
+    <string name="what">Was</string>
+    <string name="nothing_selected">Noch keine Websites ausgewählt</string>
+    <string name="choose">Auswählen</string>
+    <string name="how_long">Wie lange</string>
+    <string name="minutes">%1$d Min.</string>
+    <string name="hours">%1$d Std.</string>
+    <string name="rest_of_day">Rest des Tages</string>
+    <string name="always">Immer</string>
+    <string name="how_strict">Wie streng</string>
+    <string name="flexible">Flexibel</string>
+    <string name="flexible_hint">Du kannst jederzeit beenden.</string>
+    <string name="locked">Fest</string>
+    <string name="locked_hint">Du kannst hier nicht vor Ablauf der Zeit beenden.</string>
+    <string name="always_not_locked">Eine Sperre ohne Ende kann nicht fest sein.</string>
+    <string name="start_blocking">Sperre starten</string>
+
+    <string name="lock_title">Bis %1$s festlegen?</string>
+    <string name="lock_text">Bis dahin kannst du die Sperre hier weder beenden noch verkürzen, und du kannst Websites hinzufügen, aber keine entfernen. Ein Neustart des Handys beendet sie nicht.</string>
+    <string name="lock_confirm">Festlegen</string>
+    <string name="go_back">Zurück</string>
+
+    <string name="vpn_title">Android nennt das ein VPN</string>
+    <string name="vpn_text">Um Websites in jedem Browser zu sperren, prüft OpenBlocker die Namen der Websites, die geöffnet werden. Android erlaubt das nur über seine VPN-Funktion. Deshalb fragt es dich gleich um Erlaubnis und zeigt während der Sperre ein Schlüsselsymbol.\n\nEs gibt keinen VPN-Server: Geprüft wird auf diesem Handy. Websites, die nicht gesperrt sind, werden nachgeschlagen wie immer: beim DNS-Server deines Netzwerks.</string>
+    <string name="continue_button">Weiter</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="vpn_denied">Ohne die VPN-Erlaubnis kann OpenBlocker keine Websites sperren.</string>
+
+    <string name="private_dns_title">„Privates DNS“ kommt dazwischen</string>
+    <string name="private_dns_text">Android ist so eingestellt, dass es Websites nur bei „%1$s“ nachschlägt. Das verträgt sich nicht mit OpenBlocker. Um Websites zu sperren, stelle „Privates DNS“ in den Netzwerkeinstellungen von Android auf „Automatisch“.</string>
+    <string name="private_dns_blocking_title">Gerade öffnet sich keine Website</string>
+    <string name="private_dns_blocking_text">„Privates DNS“ wurde während der Sperre auf „%1$s“ gestellt. Das verträgt sich nicht mit OpenBlocker. Stelle es in den Netzwerkeinstellungen von Android zurück auf „Automatisch“.</string>
+    <string name="open_settings">Einstellungen öffnen</string>
+
+    <string name="your_websites">Deine Websites</string>
+    <string name="add_hint">Website, z. B. reddit.com</string>
+    <string name="add">Hinzufügen</string>
+    <string name="invalid_site">Das sieht nicht nach einer Website aus. Versuche es mit etwas wie reddit.com.</string>
+    <string name="part_of_site">Auf dem Handy lassen sich nur ganze Websites sperren, keine Teile davon.</string>
+    <string name="block_all_of">%1$s ganz sperren</string>
+    <string name="no_own_sites">Noch keine. Eine Website wird mit allem gesperrt, was zu ihr gehört, zum Beispiel m.reddit.com.</string>
+    <string name="remove_site">%1$s entfernen</string>
+    <string name="categories">Kategorien</string>
+    <string name="locked_list">Festgelegt bis %1$s: Du kannst Websites hinzufügen, aber keine entfernen.</string>
+    <string name="category_social">Soziale Medien</string>
+    <string name="category_video">Video &amp; Streaming</string>
+    <string name="category_gaming">Spiele</string>
+    <string name="category_news">Nachrichten &amp; Foren</string>
+    <string name="category_shopping">Shopping</string>
+    <string name="category_chat">Messenger</string>
+    <string name="category_music">Musik</string>
+    <string name="category_gambling">Glücksspiel</string>
+    <string name="category_adult">Erwachseneninhalte</string>
+
+    <string name="help_title">Eine Website öffnet sich trotzdem?</string>
+    <string name="help_text">• Lade die Seite neu: Vielleicht wurde sie vor der Sperre geladen.\n• Falls du in den Datenschutzeinstellungen deines Browsers einen Anbieter für „sicheres DNS“ gewählt hast, schalte das dort aus. Sonst schlägt der Browser Websites selbst nach.\n• Apps sind nur so weit gesperrt, wie sie die gesperrten Websites benutzen. Manche haben eigene Wege.</string>
+    <string name="offline_note">Läuft komplett auf diesem Handy: kein Konto, keine Server, keine Statistik.</string>
+    <string name="version">OpenBlocker %1$s · Open Source (AGPL-3.0)</string>
+
+    <string name="channel_blocking">Laufende Sperre</string>
+    <string name="channel_interrupted">Sperre wurde unterbrochen</string>
+    <plurals name="notification_blocking">
+        <item quantity="one">%1$d Website gesperrt</item>
+        <item quantity="other">%1$d Websites gesperrt</item>
+    </plurals>
+</resources>

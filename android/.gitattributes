@@ -1,0 +1,4 @@
+# Checked out on Windows too: the script must keep its line endings to run on Linux.
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary

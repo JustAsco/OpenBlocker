@@ -26,6 +26,9 @@ npm run build
 
 # Browser extension tests
 node dev/extension_test.cjs
+
+# Android app: unit tests and lint (needs the Android SDK)
+cd android && ./gradlew testDebugUnitTest lintRelease
 ```
 
 From Linux/WSL, you can also run `dev/check-windows.sh` to type-check and lint the Windows Rust build.

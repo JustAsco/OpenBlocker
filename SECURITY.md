@@ -83,6 +83,19 @@ the app; `src-tauri/src/http.rs`)
   "Unlocks at" on the freeze screen) works in every configuration. While
   something is locked it asks for a long typed text.
 
+**Android app** (`android/`, separate from all of the above)
+- Only DNS lookups reach the app: the virtual network routes a single made-up
+  server address, everything else goes around it.
+- `vpn/DnsRelay.kt` is the only code that opens connections. It passes lookups
+  that aren't blocked on to the DNS server of the phone's network, unchanged.
+  The app makes no requests of its own and logs no website names.
+- An answer only counts if it comes from the server that was asked and matches
+  the lookup.
+- What you block stays in the app's private storage and is left out of
+  Android's backups.
+- Android always lets you turn a VPN off or uninstall an app, so a locked
+  block on the phone is a promise to yourself, not a barrier.
+
 ## Tests
 
 - `cargo test -p openblocker-core` (in `src-tauri/`): lock rules, protected
@@ -94,7 +107,11 @@ the app; `src-tauri/src/http.rs`)
   forged headers, DNS rebinding, web origins, oversized bodies, malformed
   state, path traversal, weakening a lock, stale states, wrong unlock texts,
   password guessing, tampering with the password, and the emergency reset.
-- Both run in CI on every pull request.
+- `./gradlew testDebugUnitTest` (in `android/`): lock rules, domain matching,
+  DNS packets (also malformed ones) and the relay. `OfflineTest` fails if
+  anything but `DnsRelay.kt` opens a connection, or if the app asks for another
+  permission, contains a web address or gains a library from outside AndroidX.
+- All of these except `cargo test` on Windows run in CI on every pull request.
 
 ## Known gaps
 

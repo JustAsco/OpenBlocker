@@ -3,7 +3,7 @@
 **A modern, free and open-source distraction blocker for your PC.**
 Block websites and apps on a schedule, run Pomodoro focus sessions, or freeze your whole computer, with no subscription and no license key.
 
-> Status: early MVP (v0.1). Windows first. Linux/macOS are planned (the core is already cross-platform).
+> Status: early MVP (v0.1). Windows first, plus a small [Android app](#android-app) that blocks websites. Linux/macOS are planned (the core is already cross-platform).
 
 ## Features
 
@@ -41,6 +41,28 @@ Everything stays on your machine. The only network requests are website icons (G
 
 If you made a lock you can't live with (say, a locked schedule that runs 24/7), there's a hidden **emergency reset**: go to **Settings → About** and click the version number (“OpenBlocker 0.1.0”) seven times. It resets OpenBlocker to a fresh install, ending every block, schedule, lock and setting. Statistics are kept, and your old data is saved as `state.before-reset.json` in the app's data folder (`%APPDATA%\org.openblocker.app\` on Windows). While something is locked you first have to type a long random text (handed out and checked by the background service), so it isn't a quick way out.
 
+## Android app
+
+A small app of its own (Android 8 or newer, in `android/`) that does one thing: block websites, in every browser on the phone.
+
+- Pick from the same built-in categories as on the PC, and add your own websites. Each one is blocked with all its subdomains.
+- Block for 25 minutes up to 8 hours, for the rest of the day, or until you turn it off.
+- *Flexible* blocks can be stopped any time. *Locked* ones can't be stopped in the app before the time is up, only extended, and you can add websites but not remove any.
+- A running block continues after restarting the phone or updating the app.
+
+**It works offline.** No account, no sync, no statistics, no downloads: the app never contacts a server of its own accord, and it isn't connected to the desktop app.
+
+**Why does it need VPN and internet permission?** Android lets an app block websites in all browsers only through its VPN feature. There is no VPN server: OpenBlocker only receives the phone's DNS lookups (“what's the address of reddit.com?”) and answers “doesn't exist” for blocked websites. It passes every other lookup on to the DNS server your network uses anyway, and that is the only thing it uses the internet permission for. All other traffic bypasses the app. A test fails the build if any other part of the app opens a connection, and another if it asks for a further permission.
+
+**Install:** download the `.apk` from the [releases](https://github.com/JustAsco/OpenBlocker/releases) on your phone, open it, and allow your browser or file manager to install apps when Android asks. The app isn't in the Play Store, so Play Protect may warn you about it.
+
+**What it can't do:**
+
+- Block parts of websites (`youtube.com/shorts`) or apps. Apps are only affected as far as they use blocked websites.
+- Block websites in a browser where you picked a “secure DNS” provider yourself; the browser then looks websites up on its own.
+- Work together with another VPN (Android allows only one at a time) or with a provider set under *Private DNS* in Android's network settings. *Automatic* is fine; the app tells you if it isn't.
+- Hold you against your will: turning the VPN off in Android's settings, changing the clock or uninstalling the app ends a locked block too.
+
 ## Development
 
 Requirements: [Node.js 20+](https://nodejs.org), [Rust](https://rustup.rs), and on Windows the [Tauri prerequisites](https://tauri.app/start/prerequisites/) (WebView2 + MSVC build tools).
@@ -70,7 +92,17 @@ The service's local API has its own security and behaviour tests, which build th
 
 To try the background service without installing it, run `openblocker --service-console` from an administrator terminal (set `OPENBLOCKER_SERVICE_DIR` to keep its data somewhere other than ProgramData). The app connects to it automatically. The installer hooks that register the service are in `src-tauri/windows/hooks.nsh`.
 
-GitHub Actions builds the Windows installer (NSIS `.exe`) on every push to `main` and publishes a draft release for `v*` tags. There's no `.msi` any more: only the NSIS installer can register the service and refuse to uninstall during a lock.
+The **Android app** (Kotlin, Jetpack Compose) needs JDK 17 or newer and the [Android SDK](https://developer.android.com/studio), found through `ANDROID_HOME` or `android/local.properties`:
+
+```bash
+cd android
+./gradlew testDebugUnitTest lintRelease   # tests and checks
+./gradlew assembleRelease                 # app/build/outputs/apk/release/app-release.apk
+```
+
+Android only installs an update if it's signed with the same key as the installed app. Without further setup the APK is signed with your computer's debug key, which is fine for your own phone. To use your own key, create one with `keytool -genkeypair -v -keystore openblocker.jks -alias openblocker -keyalg RSA -keysize 4096 -validity 10000` (keep it safe and out of the repository) and set `OPENBLOCKER_KEYSTORE` (path), `OPENBLOCKER_KEYSTORE_PASSWORD`, `OPENBLOCKER_KEY_ALIAS` and `OPENBLOCKER_KEY_PASSWORD`. CI reads the same from the repository secrets `ANDROID_KEYSTORE_BASE64` (`base64 -w0 openblocker.jks`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`; without them every CI build gets a new throwaway key, and you have to uninstall the old one before installing the next.
+
+GitHub Actions builds the Windows installer (NSIS `.exe`) and the Android `.apk` on every push to `main` and publishes a release for `v*` tags. There's no `.msi` any more: only the NSIS installer can register the service and refuse to uninstall during a lock.
 
 ### Project layout
 
@@ -88,6 +120,11 @@ src-tauri/
   src/bridge.rs          Local HTTP bridge for the browser extension
   src/platform.rs        OS integration: hosts file, processes, icons, foreground window, autostart
   windows/hooks.nsh      Installer hooks: register the service, refuse to uninstall during a lock
+android/                 The Android app; uses core/catalog.json, otherwise independent
+  app/src/main/kotlin/org/openblocker/android/
+    core/                Domains, categories and the lock rules (unit-tested)
+    vpn/                 The DNS filter; DnsRelay.kt is the only code that opens connections
+    ui/                  Screens
 ```
 
 ## Roadmap
@@ -129,7 +166,9 @@ src-tauri/
 - [x] **User accounts** (optional): sign in with email and password and upload/download lists, categories, schedules, limits and settings (Supabase; downloads are refused during locked blocks)
 - [ ] Automatic sync and end-to-end encryption of the synced data
 - [ ] Sign in with Google; email confirmation and password reset (need an SMTP server for the Supabase project)
-- [ ] **Android and iOS apps** synced with the desktop (needs user accounts), so you can, for example, lock your phone from your PC. Far in the future: phones only allow this through their parental-control/Screen Time APIs
+- [x] **Android app** that blocks websites, completely offline (see [above](#android-app))
+- [ ] Android app: weekly schedule, blocking apps
+- [ ] **iOS app**, and phone apps synced with the desktop (needs user accounts), so you can, for example, lock your phone from your PC. Far in the future: phones only allow this through their parental-control/Screen Time APIs
 
 Contributions are very welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and the [CLA](CLA.md). Open an issue to discuss bigger changes.
 
