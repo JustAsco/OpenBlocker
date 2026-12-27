@@ -33,15 +33,38 @@
     <string name="how_strict">Wie streng</string>
     <string name="flexible">Flexibel</string>
     <string name="flexible_hint">Du kannst jederzeit beenden.</string>
+    <string name="type_to_unlock">Tippen zum Entsperren</string>
+    <string name="type_to_unlock_hint">Um vorzeitig zu beenden, musst du erst einen langen Text abtippen.</string>
     <string name="locked">Fest</string>
     <string name="locked_hint">Du kannst hier nicht vor Ablauf der Zeit beenden.</string>
     <string name="always_not_locked">Eine Sperre ohne Ende kann nicht fest sein.</string>
+    <string name="unlock_what">Was du tippen musst</string>
+    <string name="style_random">Zufällige Zeichen</string>
+    <string name="style_random_hint">Stumpf, aber mühsam.</string>
+    <string name="style_reflection">Nachdenken</string>
+    <string name="style_reflection_hint">Sätze darüber, warum du früher aufhören willst.</string>
+    <plurals name="unlock_length">
+        <item quantity="one">%1$d Zeichen</item>
+        <item quantity="other">%1$d Zeichen</item>
+    </plurals>
+    <plurals name="unlock_length_at_least">
+        <item quantity="one">Mindestens %1$d Zeichen</item>
+        <item quantity="other">Mindestens %1$d Zeichen</item>
+    </plurals>
     <string name="start_blocking">Sperre starten</string>
 
     <string name="lock_title">Bis %1$s festlegen?</string>
     <string name="lock_text">Bis dahin kannst du die Sperre hier weder beenden noch verkürzen, und du kannst Websites hinzufügen, aber keine entfernen. Ein Neustart des Handys beendet sie nicht.</string>
     <string name="lock_confirm">Festlegen</string>
     <string name="go_back">Zurück</string>
+
+    <string name="unlock">Entsperren</string>
+    <string name="unlock_title">Diese Sperre aufheben?</string>
+    <string name="unlock_text">Tippe den Text unten genau ab, um die Sperre vorzeitig zu beenden. Ist es das wirklich wert?</string>
+    <string name="start_typing">Fang an zu tippen…</string>
+    <string name="only_typing">Du musst ihn Buchstabe für Buchstabe tippen.</string>
+    <string name="keep_blocking">Weiter sperren</string>
+    <string name="texts_language">de</string>
 
     <string name="vpn_title">Android nennt das ein VPN</string>
     <string name="vpn_text">Um Websites in jedem Browser zu sperren, prüft OpenBlocker die Namen der Websites, die geöffnet werden. Android erlaubt das nur über seine VPN-Funktion. Deshalb fragt es dich gleich um Erlaubnis und zeigt während der Sperre ein Schlüsselsymbol.\n\nEs gibt keinen VPN-Server: Geprüft wird auf diesem Handy. Websites, die nicht gesperrt sind, werden nachgeschlagen wie immer: beim DNS-Server deines Netzwerks.</string>
@@ -63,6 +86,7 @@
     <string name="block_all_of">%1$s ganz sperren</string>
     <string name="no_own_sites">Noch keine. Eine Website wird mit allem gesperrt, was zu ihr gehört, zum Beispiel m.reddit.com.</string>
     <string name="remove_site">%1$s entfernen</string>
+    <string name="locked_list_text">Solange die Sperre läuft, kannst du Websites hinzufügen, aber keine entfernen.</string>
     <string name="categories">Kategorien</string>
     <string name="locked_list">Festgelegt bis %1$s: Du kannst Websites hinzufügen, aber keine entfernen.</string>
     <string name="category_social">Soziale Medien</string>

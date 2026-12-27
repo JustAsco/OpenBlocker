@@ -73,28 +73,29 @@ android {
     }
 }
 
-/** The built-in categories come from the desktop app's catalog, so there is one list to maintain. */
-abstract class CopyCatalog : DefaultTask() {
-    @get:InputFile
-    @get:PathSensitive(PathSensitivity.NONE)
-    abstract val catalog: RegularFileProperty
+/** The built-in categories and unlock texts are the desktop app's, so there is one list to maintain. */
+abstract class CopyShared : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val shared: ConfigurableFileCollection
 
     @get:OutputDirectory
     abstract val assets: DirectoryProperty
 
     @TaskAction
     fun copy() {
-        catalog.get().asFile.copyTo(assets.file("catalog.json").get().asFile, overwrite = true)
+        for (file in shared) file.copyTo(assets.file(file.name).get().asFile, overwrite = true)
     }
 }
 
-val copyCatalog = tasks.register<CopyCatalog>("copyCatalog") {
-    catalog = rootProject.layout.projectDirectory.file("../src-tauri/core/catalog.json")
+val copyShared = tasks.register<CopyShared>("copyShared") {
+    val core = rootProject.layout.projectDirectory.dir("../src-tauri/core")
+    shared.from(core.file("catalog.json"), core.file("texts.json"))
 }
 
 androidComponents {
     onVariants { variant ->
-        variant.sources.assets?.addGeneratedSourceDirectory(copyCatalog, CopyCatalog::assets)
+        variant.sources.assets?.addGeneratedSourceDirectory(copyShared, CopyShared::assets)
     }
 }
 

@@ -47,7 +47,7 @@ A small app of its own (Android 8 or newer, in `android/`) that does one thing: 
 
 - Pick from the same built-in categories as on the PC, and add your own websites. Each one is blocked with all its subdomains.
 - Block for 25 minutes up to 8 hours, for the rest of the day, or until you turn it off.
-- *Flexible* blocks can be stopped any time. *Locked* ones can't be stopped in the app before the time is up, only extended, and you can add websites but not remove any.
+- *Flexible* blocks can be stopped any time. *Type to unlock* ones only after typing a long text: random characters or sentences about why you want to stop early, 20 to 500 characters, letter by letter (no pasting, suggestions or swiping). *Locked* ones can't be stopped in the app before the time is up. Blocks of the last two kinds can be extended, and you can add websites but not remove any.
 - A running block continues after restarting the phone or updating the app.
 
 **It works offline.** No account, no sync, no statistics, no downloads: the app never contacts a server of its own accord, and it isn't connected to the desktop app.
@@ -113,16 +113,17 @@ src/                     React + TypeScript + Tailwind UI
   lib/catalog.ts         Autosuggest helpers over the shared built-in catalog
 src-tauri/
   core/                  Pure Rust: data model, schedules, limits, lock rules, hosts rendering, list parsing (unit-tested)
-  core/catalog.json      Built-in categories, shared by Rust and the UI
+  core/catalog.json      Built-in categories, shared by Rust, the UI and the Android app
+  core/texts.json        Reflection texts for "Type to unlock", shared with the Android app
   src/lib.rs             Tauri commands, main loop (timers, usage, syncing with the service), tray, freeze windows
   src/service.rs         Background Windows service: protected state, lock checks, watchdog, API for the app
   src/enforce.rs         Hosts file, closing apps/browsers, extension rules (used by the service or the app)
   src/bridge.rs          Local HTTP bridge for the browser extension
   src/platform.rs        OS integration: hosts file, processes, icons, foreground window, autostart
   windows/hooks.nsh      Installer hooks: register the service, refuse to uninstall during a lock
-android/                 The Android app; uses core/catalog.json, otherwise independent
+android/                 The Android app; uses core/catalog.json and core/texts.json, otherwise independent
   app/src/main/kotlin/org/openblocker/android/
-    core/                Domains, categories and the lock rules (unit-tested)
+    core/                Domains, categories, lock rules and unlock texts (unit-tested)
     vpn/                 The DNS filter; DnsRelay.kt is the only code that opens connections
     ui/                  Screens
 ```

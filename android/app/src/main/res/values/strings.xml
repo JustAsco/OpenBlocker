@@ -37,15 +37,40 @@
     <string name="how_strict">How strict</string>
     <string name="flexible">Flexible</string>
     <string name="flexible_hint">You can stop it any time.</string>
+    <string name="type_to_unlock">Type to unlock</string>
+    <string name="type_to_unlock_hint">To stop it early, you have to type a long text first.</string>
     <string name="locked">Locked</string>
     <string name="locked_hint">You can\'t stop it here before the time is up.</string>
     <string name="always_not_locked">A block without an end can\'t be locked.</string>
+    <string name="unlock_what">What you have to type</string>
+    <string name="style_random">Random characters</string>
+    <string name="style_random_hint">Mindless, but tedious.</string>
+    <string name="style_reflection">Reflection</string>
+    <string name="style_reflection_hint">Sentences about why you want to stop early.</string>
+    <plurals name="unlock_length">
+        <item quantity="one">%1$d character</item>
+        <item quantity="other">%1$d characters</item>
+    </plurals>
+    <plurals name="unlock_length_at_least">
+        <item quantity="one">At least %1$d character</item>
+        <item quantity="other">At least %1$d characters</item>
+    </plurals>
     <string name="start_blocking">Start blocking</string>
 
     <string name="lock_title">Lock it until %1$s?</string>
     <string name="lock_text">Until then you can\'t stop or shorten the block here, and you can add websites but not remove any. Restarting the phone doesn\'t end it.</string>
     <string name="lock_confirm">Lock it</string>
     <string name="go_back">Go back</string>
+
+    <!-- Unlocking -->
+    <string name="unlock">Unlock</string>
+    <string name="unlock_title">Unlock this block?</string>
+    <string name="unlock_text">Type the text below exactly to stop the block early. Is this really worth it?</string>
+    <string name="start_typing">Start typing…</string>
+    <string name="only_typing">You have to type it letter by letter.</string>
+    <string name="keep_blocking">Keep blocking</string>
+    <!-- Which sentences in texts.json to use: the language of this file. -->
+    <string name="texts_language">en</string>
 
     <!-- Permission -->
     <string name="vpn_title">Android will call this a VPN</string>
@@ -70,6 +95,7 @@
     <string name="block_all_of">Block all of %1$s</string>
     <string name="no_own_sites">None yet. A website is blocked with everything that belongs to it, like m.reddit.com.</string>
     <string name="remove_site">Remove %1$s</string>
+    <string name="locked_list_text">While the block is running, you can add websites, but not remove any.</string>
     <string name="categories">Categories</string>
     <string name="locked_list">Locked until %1$s: you can add websites, but not remove any.</string>
     <string name="category_social">Social media</string>

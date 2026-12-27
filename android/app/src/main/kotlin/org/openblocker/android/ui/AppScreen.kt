@@ -48,6 +48,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.openblocker.android.Blocker
 import org.openblocker.android.R
+import org.openblocker.android.core.Lock
 
 /** The current time, updated every second while the app is on screen. */
 @Composable
@@ -74,10 +75,18 @@ fun AppScreen(blocker: Blocker) {
     val snackbar = remember { SnackbarHostState() }
     val enable = rememberFilterPermission(snackbar)
 
-    val blocking = state.activeBlock(now) != null
+    val block = state.activeBlock(now)
+    val blocking = block != null
     LifecycleStartEffect(blocking) {
         if (blocking) blocker.resumeFiltering()
         onStopOrDispose {}
+    }
+
+    var unlocking by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(blocking) { if (!blocking) unlocking = false } // e.g. when the time is up first
+    if (unlocking && block?.lock == Lock.TEXT) {
+        UnlockScreen(blocker, state, block, onClose = { unlocking = false })
+        return
     }
 
     Scaffold(
@@ -113,7 +122,7 @@ fun AppScreen(blocker: Blocker) {
         // Outside of what scrolls, so nothing shows through behind the clock.
         Box(Modifier.padding(top = insets.calculateTopPadding())) {
             when (tab) {
-                0 -> HomeScreen(blocker, state, filtering, now, padding, enable, onChoose = { tab = 1 })
+                0 -> HomeScreen(blocker, state, filtering, now, padding, enable, onChoose = { tab = 1 }, onUnlock = { unlocking = true })
                 else -> SitesScreen(blocker, state, now, padding)
             }
         }

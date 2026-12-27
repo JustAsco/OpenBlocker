@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONException
 import org.openblocker.android.core.AppState
 import org.openblocker.android.core.Catalog
+import org.openblocker.android.core.UnlockTexts
 import org.openblocker.android.vpn.BlockerVpnService
 import java.io.File
 import java.io.FileNotFoundException
@@ -26,7 +27,8 @@ val Context.blocker: Blocker get() = (applicationContext as OpenBlockerApp).bloc
 
 /** What to block and when, shared by the screens and the [BlockerVpnService], which does the blocking. */
 class Blocker(private val context: Context) {
-    val catalog: Catalog = Catalog.parse(context.assets.open("catalog.json").bufferedReader().use { it.readText() })
+    val catalog: Catalog = Catalog.parse(asset("catalog.json"))
+    val unlockTexts: UnlockTexts by lazy { UnlockTexts.parse(asset("texts.json")) }
 
     private val file = AtomicFile(File(context.filesDir, "state.json"))
     private val _state = MutableStateFlow(load())
@@ -34,6 +36,8 @@ class Blocker(private val context: Context) {
 
     /** Is the filter really running? Android stops it when another VPN starts. Set by the service. */
     val filtering = MutableStateFlow(false)
+
+    private fun asset(name: String): String = context.assets.open(name).bufferedReader().use { it.readText() }
 
     private fun load(): AppState = try {
         AppState.fromJson(file.readFully().decodeToString())

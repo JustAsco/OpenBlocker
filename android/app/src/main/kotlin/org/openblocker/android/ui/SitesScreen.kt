@@ -46,6 +46,7 @@ import org.openblocker.android.R
 import org.openblocker.android.core.AppState
 import org.openblocker.android.core.Category
 import org.openblocker.android.core.Domains
+import org.openblocker.android.core.Lock
 import org.openblocker.android.core.SiteInput
 
 @Composable
@@ -57,7 +58,16 @@ fun SitesScreen(blocker: Blocker, state: AppState, now: Long, padding: PaddingVa
     ) {
         Text(stringResource(R.string.tab_websites), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         if (locked) {
-            IconText(R.drawable.ic_lock, stringResource(R.string.locked_list, formatTime(LocalContext.current, state.block!!.endsAt!!)), Amber)
+            val block = state.activeBlock(now)
+            IconText(
+                R.drawable.ic_lock,
+                if (block?.lock == Lock.TIMER) {
+                    stringResource(R.string.locked_list, formatTime(LocalContext.current, block.endsAt!!))
+                } else {
+                    stringResource(R.string.locked_list_text)
+                },
+                Amber,
+            )
         }
         Card {
             Text(stringResource(R.string.your_websites), Modifier.padding(bottom = 12.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
