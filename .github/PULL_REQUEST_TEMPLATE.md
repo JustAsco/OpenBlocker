@@ -8,6 +8,7 @@
 - [ ] `python3 dev/service_api_test.py`
 - [ ] `npm run build`
 - [ ] `node dev/extension_test.cjs`
+- [ ] `cd android && ./gradlew testDebugUnitTest lintRelease` (for changes to the Android app)
 
 ## Contributor License Agreement
 

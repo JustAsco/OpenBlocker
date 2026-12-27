@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">OpenBlocker</string>
+
+    <string name="tab_block">Block</string>
+    <string name="tab_websites">Websites</string>
+
+    <!-- Status -->
+    <string name="nothing_blocked">Nothing blocked</string>
+    <string name="nothing_blocked_hint">Every website is reachable right now.</string>
+    <string name="blocking_now">Blocking now</string>
+    <string name="always_on">Always on</string>
+    <string name="until_time">until %1$s</string>
+    <string name="until_turned_off">until you turn it off</string>
+    <plurals name="websites_blocked">
+        <item quantity="one">%1$d website</item>
+        <item quantity="other">%1$d websites</item>
+    </plurals>
+    <string name="extend">15 min</string>
+    <string name="extend_description">Extend by 15 minutes</string>
+    <string name="stop">Stop</string>
+    <string name="locked_until">Locked until %1$s</string>
+    <string name="paused_title">Blocking is paused</string>
+    <string name="paused_text">The filter was turned off in Android\'s settings, or another VPN took its place. Android allows only one at a time.</string>
+    <string name="turn_back_on">Turn back on</string>
+
+    <!-- Quick block -->
+    <string name="quick_block">Quick block</string>
+    <string name="what">What</string>
+    <string name="nothing_selected">No websites chosen yet</string>
+    <string name="choose">Choose</string>
+    <string name="how_long">For how long</string>
+    <string name="minutes">%1$d min</string>
+    <string name="hours">%1$d h</string>
+    <string name="rest_of_day">Rest of day</string>
+    <string name="always">Always</string>
+    <string name="how_strict">How strict</string>
+    <string name="flexible">Flexible</string>
+    <string name="flexible_hint">You can stop it any time.</string>
+    <string name="locked">Locked</string>
+    <string name="locked_hint">You can\'t stop it here before the time is up.</string>
+    <string name="always_not_locked">A block without an end can\'t be locked.</string>
+    <string name="start_blocking">Start blocking</string>
+
+    <string name="lock_title">Lock it until %1$s?</string>
+    <string name="lock_text">Until then you can\'t stop or shorten the block here, and you can add websites but not remove any. Restarting the phone doesn\'t end it.</string>
+    <string name="lock_confirm">Lock it</string>
+    <string name="go_back">Go back</string>
+
+    <!-- Permission -->
+    <string name="vpn_title">Android will call this a VPN</string>
+    <string name="vpn_text">To block websites in every browser, OpenBlocker checks the names of websites being opened. Android only allows that through its VPN feature, so it asks for your permission next and shows a key symbol while blocking.\n\nThere is no VPN server: the check happens on this phone. Websites that aren\'t blocked are looked up the way they always are, at the DNS server of your network.</string>
+    <string name="continue_button">Continue</string>
+    <string name="cancel">Cancel</string>
+    <string name="vpn_denied">Without the VPN permission, OpenBlocker can\'t block websites.</string>
+
+    <!-- Private DNS -->
+    <string name="private_dns_title">Private DNS gets in the way</string>
+    <string name="private_dns_text">Android is set to look up websites only at “%1$s”, which doesn\'t work together with OpenBlocker. To block websites, set “Private DNS” to “Automatic” in Android\'s network settings.</string>
+    <string name="private_dns_blocking_title">No website opens right now</string>
+    <string name="private_dns_blocking_text">“Private DNS” was set to “%1$s” during the block, which doesn\'t work together with OpenBlocker. Set it back to “Automatic” in Android\'s network settings.</string>
+    <string name="open_settings">Open settings</string>
+
+    <!-- Websites -->
+    <string name="your_websites">Your websites</string>
+    <string name="add_hint">Website, e.g. reddit.com</string>
+    <string name="add">Add</string>
+    <string name="invalid_site">That doesn\'t look like a website. Try something like reddit.com.</string>
+    <string name="part_of_site">Only whole websites can be blocked on the phone, not parts of them.</string>
+    <string name="block_all_of">Block all of %1$s</string>
+    <string name="no_own_sites">None yet. A website is blocked with everything that belongs to it, like m.reddit.com.</string>
+    <string name="remove_site">Remove %1$s</string>
+    <string name="categories">Categories</string>
+    <string name="locked_list">Locked until %1$s: you can add websites, but not remove any.</string>
+    <string name="category_social">Social media</string>
+    <string name="category_video">Video &amp; streaming</string>
+    <string name="category_gaming">Gaming</string>
+    <string name="category_news">News &amp; forums</string>
+    <string name="category_shopping">Shopping</string>
+    <string name="category_chat">Messaging</string>
+    <string name="category_music">Music</string>
+    <string name="category_gambling">Gambling</string>
+    <string name="category_adult">Adult</string>
+
+    <!-- Help -->
+    <string name="help_title">A website still opens?</string>
+    <string name="help_text">• Reload the page: it may have been loaded before the block.\n• If you picked a “secure DNS” provider in your browser\'s privacy settings, turn it off there. The browser looks websites up on its own otherwise.\n• Apps are only blocked as far as they use the blocked websites. Some have ways of their own.</string>
+    <string name="offline_note">Works entirely on this phone: no account, no servers, no statistics.</string>
+    <string name="version">OpenBlocker %1$s · open source (AGPL-3.0)</string>
+
+    <!-- Notifications -->
+    <string name="channel_blocking">Running block</string>
+    <string name="channel_interrupted">Blocking was interrupted</string>
+    <plurals name="notification_blocking">
+        <item quantity="one">Blocking %1$d website</item>
+        <item quantity="other">Blocking %1$d websites</item>
+    </plurals>
+</resources>
