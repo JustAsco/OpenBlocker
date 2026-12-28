@@ -48,10 +48,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.openblocker.android.Blocker
 import org.openblocker.android.R
+import org.openblocker.android.apps.AppAccess
+import org.openblocker.android.core.Lock
 
 /** The current time, updated every second while the app is on screen. */
 @Composable
-private fun rememberNow(): Long {
+fun rememberNow(): Long {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle) {
@@ -74,11 +76,31 @@ fun AppScreen(blocker: Blocker) {
     val snackbar = remember { SnackbarHostState() }
     val enable = rememberFilterPermission(snackbar)
 
-    val blocking = state.activeBlock(now) != null
+    val block = state.activeBlock(now)
+    val blocking = block != null
     LifecycleStartEffect(blocking) {
         if (blocking) blocker.resumeFiltering()
         onStopOrDispose {}
     }
+
+    var unlocking by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(blocking) { if (!blocking) unlocking = false } // e.g. when the time is up first
+    var pickingApps by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    LifecycleStartEffect(Unit) { // apps may have come and gone meanwhile
+        val loading = scope.launch { blocker.loadApps() }
+        onStopOrDispose { loading.cancel() }
+    }
+    if (unlocking && block?.lock == Lock.TEXT) {
+        UnlockScreen(blocker, state, block, onClose = { unlocking = false })
+        return
+    }
+    if (pickingApps) {
+        AppPicker(blocker, state, now, onClose = { pickingApps = false })
+        return
+    }
+    val context = LocalContext.current
+    val access = remember(now / 1000) { AppAccess.check(context) } // granted in Android's settings
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -96,8 +118,8 @@ fun AppScreen(blocker: Blocker) {
                 NavigationBarItem(
                     selected = tab == 1,
                     onClick = { tab = 1 },
-                    icon = { Icon(painterResource(R.drawable.ic_globe), null) },
-                    label = { Text(stringResource(R.string.tab_websites)) },
+                    icon = { Icon(painterResource(R.drawable.ic_list), null) },
+                    label = { Text(stringResource(R.string.tab_list)) },
                     colors = colors,
                 )
             }
@@ -113,8 +135,8 @@ fun AppScreen(blocker: Blocker) {
         // Outside of what scrolls, so nothing shows through behind the clock.
         Box(Modifier.padding(top = insets.calculateTopPadding())) {
             when (tab) {
-                0 -> HomeScreen(blocker, state, filtering, now, padding, enable, onChoose = { tab = 1 })
-                else -> SitesScreen(blocker, state, now, padding)
+                0 -> HomeScreen(blocker, state, filtering, access, now, padding, enable, onChoose = { tab = 1 }, onUnlock = { unlocking = true })
+                else -> BlockListScreen(blocker, state, access, now, padding, onPickApps = { pickingApps = true })
             }
         }
     }

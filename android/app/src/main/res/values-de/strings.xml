@@ -1,17 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tab_block">Sperren</string>
-    <string name="tab_websites">Websites</string>
+    <string name="tab_list">Sperrliste</string>
 
     <string name="nothing_blocked">Nichts gesperrt</string>
-    <string name="nothing_blocked_hint">Gerade ist jede Website erreichbar.</string>
+    <string name="nothing_blocked_hint">Gerade ist jede Website und App verfügbar.</string>
     <string name="blocking_now">Jetzt gesperrt</string>
     <string name="always_on">Immer an</string>
     <string name="until_time">bis %1$s</string>
     <string name="until_turned_off">bis du es ausschaltest</string>
-    <plurals name="websites_blocked">
+    <plurals name="websites">
         <item quantity="one">%1$d Website</item>
         <item quantity="other">%1$d Websites</item>
+    </plurals>
+    <plurals name="apps">
+        <item quantity="one">%1$d App</item>
+        <item quantity="other">%1$d Apps</item>
     </plurals>
     <string name="extend">15 Min.</string>
     <string name="extend_description">Um 15 Minuten verlängern</string>
@@ -23,7 +27,7 @@
 
     <string name="quick_block">Schnellsperre</string>
     <string name="what">Was</string>
-    <string name="nothing_selected">Noch keine Websites ausgewählt</string>
+    <string name="nothing_selected">Noch nichts ausgewählt</string>
     <string name="choose">Auswählen</string>
     <string name="how_long">Wie lange</string>
     <string name="minutes">%1$d Min.</string>
@@ -33,15 +37,38 @@
     <string name="how_strict">Wie streng</string>
     <string name="flexible">Flexibel</string>
     <string name="flexible_hint">Du kannst jederzeit beenden.</string>
+    <string name="type_to_unlock">Tippen zum Entsperren</string>
+    <string name="type_to_unlock_hint">Um vorzeitig zu beenden, musst du erst einen langen Text abtippen.</string>
     <string name="locked">Fest</string>
     <string name="locked_hint">Du kannst hier nicht vor Ablauf der Zeit beenden.</string>
     <string name="always_not_locked">Eine Sperre ohne Ende kann nicht fest sein.</string>
+    <string name="unlock_what">Was du tippen musst</string>
+    <string name="style_random">Zufällige Zeichen</string>
+    <string name="style_random_hint">Stumpf, aber mühsam.</string>
+    <string name="style_reflection">Nachdenken</string>
+    <string name="style_reflection_hint">Sätze darüber, warum du früher aufhören willst.</string>
+    <plurals name="unlock_length">
+        <item quantity="one">%1$d Zeichen</item>
+        <item quantity="other">%1$d Zeichen</item>
+    </plurals>
+    <plurals name="unlock_length_at_least">
+        <item quantity="one">Mindestens %1$d Zeichen</item>
+        <item quantity="other">Mindestens %1$d Zeichen</item>
+    </plurals>
     <string name="start_blocking">Sperre starten</string>
 
     <string name="lock_title">Bis %1$s festlegen?</string>
-    <string name="lock_text">Bis dahin kannst du die Sperre hier weder beenden noch verkürzen, und du kannst Websites hinzufügen, aber keine entfernen. Ein Neustart des Handys beendet sie nicht.</string>
+    <string name="lock_text">Bis dahin kannst du die Sperre hier weder beenden noch verkürzen, und du kannst Websites und Apps hinzufügen, aber keine entfernen. Ein Neustart des Handys beendet sie nicht.</string>
     <string name="lock_confirm">Festlegen</string>
     <string name="go_back">Zurück</string>
+
+    <string name="unlock">Entsperren</string>
+    <string name="unlock_title">Diese Sperre aufheben?</string>
+    <string name="unlock_text">Tippe den Text unten genau ab, um die Sperre vorzeitig zu beenden. Ist es das wirklich wert?</string>
+    <string name="start_typing">Fang an zu tippen…</string>
+    <string name="only_typing">Du musst ihn Buchstabe für Buchstabe tippen.</string>
+    <string name="keep_blocking">Weiter sperren</string>
+    <string name="texts_language">de</string>
 
     <string name="vpn_title">Android nennt das ein VPN</string>
     <string name="vpn_text">Um Websites in jedem Browser zu sperren, prüft OpenBlocker die Namen der Websites, die geöffnet werden. Android erlaubt das nur über seine VPN-Funktion. Deshalb fragt es dich gleich um Erlaubnis und zeigt während der Sperre ein Schlüsselsymbol.\n\nEs gibt keinen VPN-Server: Geprüft wird auf diesem Handy. Websites, die nicht gesperrt sind, werden nachgeschlagen wie immer: beim DNS-Server deines Netzwerks.</string>
@@ -62,9 +89,18 @@
     <string name="part_of_site">Auf dem Handy lassen sich nur ganze Websites sperren, keine Teile davon.</string>
     <string name="block_all_of">%1$s ganz sperren</string>
     <string name="no_own_sites">Noch keine. Eine Website wird mit allem gesperrt, was zu ihr gehört, zum Beispiel m.reddit.com.</string>
-    <string name="remove_site">%1$s entfernen</string>
+    <string name="remove_entry">%1$s entfernen</string>
+    <string name="locked_list_text">Solange die Sperre läuft, kannst du Websites und Apps hinzufügen, aber keine entfernen.</string>
+    <string name="your_apps">Deine Apps</string>
+    <string name="no_own_apps">Noch keine. Apps, die zu einer Kategorie unten gehören, werden mit ihr gesperrt.</string>
+    <string name="choose_apps">Apps auswählen</string>
+    <string name="search_apps">Apps suchen</string>
+    <string name="no_app_found">Keine App gefunden</string>
+    <string name="by_category">Durch eine Kategorie gesperrt</string>
+    <string name="done">Fertig</string>
     <string name="categories">Kategorien</string>
-    <string name="locked_list">Festgelegt bis %1$s: Du kannst Websites hinzufügen, aber keine entfernen.</string>
+    <string name="apps_on_phone">Apps: %1$s</string>
+    <string name="locked_list">Festgelegt bis %1$s: Du kannst Websites und Apps hinzufügen, aber keine entfernen.</string>
     <string name="category_social">Soziale Medien</string>
     <string name="category_video">Video &amp; Streaming</string>
     <string name="category_gaming">Spiele</string>
@@ -74,16 +110,30 @@
     <string name="category_music">Musik</string>
     <string name="category_gambling">Glücksspiel</string>
     <string name="category_adult">Erwachseneninhalte</string>
+    <string name="category_browsers">Webbrowser</string>
+
+    <string name="access_title">Apps werden noch nicht gesperrt</string>
+    <string name="access_text">Um auch Apps zu sperren, braucht OpenBlocker zwei Berechtigungen. Was es damit sieht, verlässt dieses Handy nie.</string>
+    <string name="access_usage">Zugriff auf Nutzungsdaten</string>
+    <string name="access_usage_text">Um zu sehen, welche App offen ist</string>
+    <string name="access_overlay">Über anderen Apps einblenden</string>
+    <string name="access_overlay_text">Um den Sperrbildschirm darüber zu zeigen</string>
+    <string name="access_overlay_text_list">Um den Sperrbildschirm darüber zu zeigen. Tippe in der Liste, die sich öffnet, auf OpenBlocker.</string>
+    <string name="access_restricted">Ist der Schalter ausgegraut? Das macht Android bei Apps, die nicht aus einem Store kommen. Tippe ihn trotzdem an und schließe die Meldung. Öffne dann hier die App-Info, tippe oben rechts auf die drei Punkte und wähle „Eingeschränkte Einstellungen zulassen“. Danach geht der Schalter.</string>
+    <string name="open_app_info">App-Info öffnen</string>
+    <string name="websites_only">Nur Websites sperren</string>
+    <string name="allow">Erlauben</string>
+    <string name="allowed">Erlaubt</string>
+    <string name="blocked_title">%1$s ist gesperrt</string>
+    <string name="go_home">Zum Startbildschirm</string>
+    <string name="open_openblocker">OpenBlocker öffnen</string>
 
     <string name="help_title">Eine Website öffnet sich trotzdem?</string>
-    <string name="help_text">• Lade die Seite neu: Vielleicht wurde sie vor der Sperre geladen.\n• Falls du in den Datenschutzeinstellungen deines Browsers einen Anbieter für „sicheres DNS“ gewählt hast, schalte das dort aus. Sonst schlägt der Browser Websites selbst nach.\n• Apps sind nur so weit gesperrt, wie sie die gesperrten Websites benutzen. Manche haben eigene Wege.</string>
+    <string name="help_text">• Lade die Seite neu: Vielleicht wurde sie vor der Sperre geladen.\n• Falls du in den Datenschutzeinstellungen deines Browsers einen Anbieter für „sicheres DNS“ gewählt hast, schalte das dort aus. Sonst schlägt der Browser Websites selbst nach.\n• Apps, die nicht auf deiner Sperrliste stehen, sind nur so weit betroffen, wie sie die gesperrten Websites benutzen.</string>
     <string name="offline_note">Läuft komplett auf diesem Handy: kein Konto, keine Server, keine Statistik.</string>
     <string name="version">OpenBlocker %1$s · Open Source (AGPL-3.0)</string>
 
     <string name="channel_blocking">Laufende Sperre</string>
     <string name="channel_interrupted">Sperre wurde unterbrochen</string>
-    <plurals name="notification_blocking">
-        <item quantity="one">%1$d Website gesperrt</item>
-        <item quantity="other">%1$d Websites gesperrt</item>
-    </plurals>
+    <string name="notification_blocking">Gesperrt: %1$s</string>
 </resources>

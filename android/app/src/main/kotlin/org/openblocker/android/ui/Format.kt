@@ -1,8 +1,10 @@
 package org.openblocker.android.ui
 
 import android.content.Context
+import android.content.res.Resources
 import android.text.format.DateFormat
 import android.text.format.DateUtils
+import org.openblocker.android.R
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Date
@@ -14,6 +16,12 @@ fun formatTime(context: Context, millis: Long): String {
     if (DateUtils.isToday(millis)) return time
     return DateUtils.formatDateTime(context, millis, DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_WEEKDAY) + " " + time
 }
+
+/** "25 websites, 3 apps", leaving out what there is none of (unless there's nothing at all). */
+fun countLabel(resources: Resources, websites: Int, apps: Int): String = listOfNotNull(
+    if (websites > 0 || apps == 0) resources.getQuantityString(R.plurals.websites, websites, websites) else null,
+    if (apps > 0) resources.getQuantityString(R.plurals.apps, apps, apps) else null,
+).joinToString()
 
 /** "59:59" or "1:59:59". */
 fun formatCountdown(millis: Long): String {

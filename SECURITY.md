@@ -91,6 +91,12 @@ the app; `src-tauri/src/http.rs`)
   The app makes no requests of its own and logs no website names.
 - An answer only counts if it comes from the server that was asked and matches
   the lookup.
+- To block apps, it reads Android's usage events (which app came to the front)
+  while a block is running and the screen is on. They're compared with the
+  block list in memory and neither stored nor logged. It doesn't use an
+  accessibility service, which could read everything on the screen.
+- The home screen, the phone app, Android's settings and OpenBlocker itself are
+  never blocked, whatever the list says.
 - What you block stays in the app's private storage and is left out of
   Android's backups.
 - Android always lets you turn a VPN off or uninstall an app, so a locked

@@ -4,12 +4,13 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -30,11 +31,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -54,13 +55,19 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openblocker.android.Blocker
 import org.openblocker.android.BuildConfig
 import org.openblocker.android.R
+import org.openblocker.android.apps.AppAccess
 import org.openblocker.android.core.AppState
 import org.openblocker.android.core.Block
 import org.openblocker.android.core.Category
 import org.openblocker.android.core.Domains
+import org.openblocker.android.core.Lock
+import org.openblocker.android.core.UnlockSettings
+import org.openblocker.android.core.UnlockStyle
+import kotlin.math.roundToInt
 
 private const val MINUTE = 60_000L
 
@@ -88,28 +95,37 @@ fun HomeScreen(
     blocker: Blocker,
     state: AppState,
     filtering: Boolean,
+    access: AppAccess,
     now: Long,
     padding: PaddingValues,
     withPermission: (() -> Unit) -> Unit,
     onChoose: () -> Unit,
+    onUnlock: () -> Unit,
 ) {
     val block = state.activeBlock(now)
     val privateDns = remember(now / 2000) { blocker.privateDnsProvider() }
+    val installed by blocker.apps.collectAsStateWithLifecycle()
+    val apps = blocker.blockedApps(state, installed)
+    // What a block covers right now: apps only with the permissions.
+    val count = Count(state.domains(blocker.catalog).size, if (access.granted) apps.size else 0)
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Header()
         if (privateDns != null) PrivateDnsCard(privateDns, blocking = block != null && filtering)
+        if (apps.isNotEmpty() && !access.granted && !state.websitesOnly) {
+            AppAccessCard(access, onWebsitesOnly = { blocker.update { it.copy(websitesOnly = true) } })
+        }
         when {
             block == null -> {
                 IdleCard()
-                QuickBlockCard(blocker, state, now, possible = privateDns == null, withPermission, onChoose)
+                QuickBlockCard(blocker, state, now, count, possible = privateDns == null, withPermission, onChoose)
             }
             else -> {
                 val paused = rememberPaused(filtering)
                 if (paused) PausedCard { withPermission(blocker::startFiltering) }
-                ActiveCard(blocker, state, block, now, paused)
+                ActiveCard(blocker, block, now, count, paused, onUnlock)
             }
         }
         HelpCard()
@@ -177,9 +193,8 @@ private fun openNetworkSettings(context: Context) {
 }
 
 @Composable
-private fun ActiveCard(blocker: Blocker, state: AppState, block: Block, now: Long, paused: Boolean) = Card {
+private fun ActiveCard(blocker: Blocker, block: Block, now: Long, count: Count, paused: Boolean, onUnlock: () -> Unit) = Card {
     val context = LocalContext.current
-    val count = state.domains(blocker.catalog).size
     val endsAt = block.endsAt
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(Modifier.size(10.dp).clip(CircleShape).background(if (paused) Amber else MaterialTheme.colorScheme.tertiary))
@@ -193,7 +208,7 @@ private fun ActiveCard(blocker: Blocker, state: AppState, block: Block, now: Lon
     )
     val until = if (endsAt == null) stringResource(R.string.until_turned_off) else stringResource(R.string.until_time, formatTime(context, endsAt))
     Text(
-        until + " · " + pluralStringResource(R.plurals.websites_blocked, count, count),
+        until + " · " + count.label(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     if (endsAt != null) {
@@ -206,7 +221,7 @@ private fun ActiveCard(blocker: Blocker, state: AppState, block: Block, now: Lon
     }
     Spacer(Modifier.height(16.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (block.locked) {
+        if (block.lock == Lock.TIMER) {
             IconText(R.drawable.ic_lock, stringResource(R.string.locked_until, formatTime(context, endsAt!!)), Amber, Modifier.weight(1f))
         }
         if (endsAt != null) {
@@ -219,32 +234,36 @@ private fun ActiveCard(blocker: Blocker, state: AppState, block: Block, now: Lon
                 Text(stringResource(R.string.extend), Modifier.padding(start = 6.dp))
             }
         }
-        if (!block.locked) {
-            Button(onClick = { blocker.update { it.stop(System.currentTimeMillis()) } }) { Text(stringResource(R.string.stop)) }
+        when (block.lock) {
+            Lock.NONE -> Button(onClick = { blocker.update { it.stop(System.currentTimeMillis()) } }) { Text(stringResource(R.string.stop)) }
+            Lock.TEXT -> Button(onClick = onUnlock) {
+                Icon(painterResource(R.drawable.ic_type), null, Modifier.size(16.dp))
+                Text(stringResource(R.string.unlock), Modifier.padding(start = 6.dp))
+            }
+            Lock.TIMER -> {}
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun QuickBlockCard(
     blocker: Blocker,
     state: AppState,
     now: Long,
+    count: Count,
     possible: Boolean,
     withPermission: (() -> Unit) -> Unit,
     onChoose: () -> Unit,
 ) = Card {
     var duration by rememberSaveable { mutableStateOf(Duration.HOUR_1) }
-    var wantsLock by rememberSaveable { mutableStateOf(false) }
+    var wanted by rememberSaveable { mutableStateOf(Lock.NONE) }
     var confirming by rememberSaveable { mutableStateOf(false) }
-    val locked = wantsLock && duration != Duration.ALWAYS
-    val count = state.domains(blocker.catalog).size
+    val lock = if (wanted == Lock.TIMER && duration == Duration.ALWAYS) Lock.NONE else wanted
 
     fun start() = withPermission {
         // From now, not from when the button was pressed: the permission dialogs can take a while.
         val start = System.currentTimeMillis()
-        if (blocker.update { it.start(start, duration.endsAt(start), locked) }) blocker.startFiltering()
+        if (blocker.update { it.start(start, duration.endsAt(start), lock) }) blocker.startFiltering()
     }
 
     Text(stringResource(R.string.quick_block), Modifier.padding(bottom = 16.dp), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
@@ -252,12 +271,12 @@ private fun QuickBlockCard(
     SectionLabel(stringResource(R.string.what))
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            if (count == 0) {
+            if (state.categories.isEmpty() && state.sites.isEmpty() && state.apps.isEmpty()) {
                 Text(stringResource(R.string.nothing_selected))
             } else {
                 Text(chosen(blocker, state), maxLines = 3)
                 Text(
-                    pluralStringResource(R.plurals.websites_blocked, count, count),
+                    count.label(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -272,37 +291,31 @@ private fun QuickBlockCard(
     }
 
     SectionLabel(stringResource(R.string.how_strict), Modifier.padding(top = 16.dp))
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        SegmentedButton(
-            selected = !locked,
-            onClick = { wantsLock = false },
-            shape = SegmentedButtonDefaults.itemShape(0, 2),
-            icon = { Icon(painterResource(R.drawable.ic_unlock), null, Modifier.size(16.dp)) },
-        ) { Text(stringResource(R.string.flexible)) }
-        SegmentedButton(
-            selected = locked,
-            onClick = { wantsLock = true },
-            enabled = duration != Duration.ALWAYS,
-            shape = SegmentedButtonDefaults.itemShape(1, 2),
-            icon = { Icon(painterResource(R.drawable.ic_lock), null, Modifier.size(16.dp)) },
-        ) { Text(stringResource(R.string.locked)) }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (l in Lock.entries) {
+            FilterChip(
+                selected = l == lock,
+                onClick = { wanted = l },
+                label = { Text(stringResource(l.label)) },
+                enabled = l != Lock.TIMER || duration != Duration.ALWAYS,
+                leadingIcon = { Icon(painterResource(l.icon), null, Modifier.size(16.dp)) },
+            )
+        }
     }
-    Text(
-        stringResource(
-            when {
-                duration == Duration.ALWAYS && wantsLock -> R.string.always_not_locked
-                locked -> R.string.locked_hint
-                else -> R.string.flexible_hint
-            },
-        ),
-        Modifier.padding(top = 4.dp, bottom = 20.dp),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    Hint(
+        when {
+            lock != wanted -> R.string.always_not_locked
+            lock == Lock.TEXT -> R.string.type_to_unlock_hint
+            lock == Lock.TIMER -> R.string.locked_hint
+            else -> R.string.flexible_hint
+        },
     )
+    if (lock == Lock.TEXT) UnlockTextSettings(state.unlockText) { new -> blocker.update { it.setUnlockText(new, System.currentTimeMillis()) } }
+    Spacer(Modifier.height(20.dp))
     GradientButton(
         stringResource(R.string.start_blocking) + " · " + duration.label(),
-        enabled = possible && count > 0,
-        onClick = { if (locked) confirming = true else start() },
+        enabled = possible && count.isAnything,
+        onClick = { if (lock == Lock.TIMER) confirming = true else start() },
     )
 
     if (confirming) {
@@ -322,11 +335,69 @@ private fun QuickBlockCard(
     }
 }
 
+private val Lock.label: Int
+    @StringRes get() = when (this) {
+        Lock.NONE -> R.string.flexible
+        Lock.TEXT -> R.string.type_to_unlock
+        Lock.TIMER -> R.string.locked
+    }
+
+private val Lock.icon: Int
+    @DrawableRes get() = when (this) {
+        Lock.NONE -> R.drawable.ic_unlock
+        Lock.TEXT -> R.drawable.ic_type
+        Lock.TIMER -> R.drawable.ic_lock
+    }
+
+@Composable
+private fun Hint(@StringRes text: Int) {
+    Text(
+        stringResource(text),
+        Modifier.padding(top = 4.dp),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** What has to be typed to unlock, and how much of it. */
+@Composable
+private fun UnlockTextSettings(settings: UnlockSettings, onChange: (UnlockSettings) -> Unit) {
+    val range = UnlockSettings.LENGTHS
+    val slider = rememberSliderState(settings.length.toFloat(), trackRange = range.first.toFloat()..range.last.toFloat())
+    val length = (slider.value / 10).roundToInt() * 10
+    val random = settings.style == UnlockStyle.RANDOM
+
+    SectionLabel(stringResource(R.string.unlock_what), Modifier.padding(top = 16.dp))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(random, { onChange(settings.copy(style = UnlockStyle.RANDOM)) }, { Text(stringResource(R.string.style_random)) })
+        FilterChip(!random, { onChange(settings.copy(style = UnlockStyle.REFLECTION)) }, { Text(stringResource(R.string.style_reflection)) })
+    }
+    Hint(if (random) R.string.style_random_hint else R.string.style_reflection_hint)
+    val description = pluralStringResource(if (random) R.plurals.unlock_length else R.plurals.unlock_length_at_least, length, length)
+    Text(description, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodyMedium)
+    Slider(
+        state = slider,
+        onValueChange = { slider.value = it },
+        modifier = Modifier.semantics { contentDescription = description },
+        onValueChangeFinished = { onChange(settings.copy(length = (slider.value / 10).roundToInt() * 10)) },
+    )
+}
+
+/** How much is blocked. */
+private data class Count(val websites: Int, val apps: Int) {
+    val isAnything: Boolean get() = websites + apps > 0
+
+    /** "25 websites, 3 apps" */
+    @Composable
+    fun label(): String = countLabel(LocalResources.current, websites, apps)
+}
+
 /** "Social media, News & forums, reddit.com" */
 @Composable
 private fun chosen(blocker: Blocker, state: AppState): String {
     val categories = blocker.catalog.categories.filter { it.id in state.categories }.map { it.label() }
-    return (categories + state.sites.map(Domains::display)).joinToString()
+    val apps = remember(state.apps) { state.apps.map(blocker.installed::name) }
+    return (categories + state.sites.map(Domains::display) + apps).joinToString()
 }
 
 @Composable
@@ -340,6 +411,7 @@ fun Category.label(): String = when (id) {
     "music" -> stringResource(R.string.category_music)
     "gambling" -> stringResource(R.string.category_gambling)
     "adult" -> stringResource(R.string.category_adult)
+    "browsers" -> stringResource(R.string.category_browsers)
     else -> name // added to the catalog later
 }
 

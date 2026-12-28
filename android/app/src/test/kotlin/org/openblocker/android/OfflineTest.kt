@@ -47,6 +47,9 @@ class OfflineTest {
                 "FOREGROUND_SERVICE_SYSTEM_EXEMPTED",
                 "RECEIVE_BOOT_COMPLETED",
                 "POST_NOTIFICATIONS",
+                // To block apps; the user grants both in Android's settings.
+                "PACKAGE_USAGE_STATS",
+                "SYSTEM_ALERT_WINDOW",
             ),
             permissions,
         )
