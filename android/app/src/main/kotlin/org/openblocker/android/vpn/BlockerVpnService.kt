@@ -33,13 +33,13 @@ import java.net.InetSocketAddress
 import java.net.Socket
 
 /**
- * Runs a block. Apps are up to the [AppWatcher]; this class blocks websites by answering DNS
+ * Runs the blocks. Apps are up to the [AppWatcher]; this class blocks websites by answering DNS
  * lookups, i.e. where every program on the phone asks for a website's address. Android offers this
  * only through its VPN interface, but nothing is tunnelled anywhere: only packets to one made-up
  * DNS server address reach this service, all other traffic takes its normal way and never passes
  * through here.
  *
- * It runs while a block is running and follows [org.openblocker.android.Blocker.state]; there are
+ * It runs while any block is running and follows [org.openblocker.android.Blocker.state]; there are
  * no commands to give it.
  */
 class BlockerVpnService : VpnService() {
@@ -53,12 +53,14 @@ class BlockerVpnService : VpnService() {
     private var tunnelDomains: Set<String> = emptySet()
     private var generation = 0
 
+    /** What to block, and until when that is right: then the next of the running blocks ends. */
+    private class Rules(val domains: Set<String>, val until: Long)
+
     // Read from the filter's threads.
-    @Volatile private var domains: Set<String> = emptySet()
-    @Volatile private var endsAt: Long = 0
+    @Volatile private var rules = Rules(emptySet(), 0)
 
     private val refreshLater = Runnable { refresh() }
-    private val reopenLater = Runnable { if (tunnel != null && domains != tunnelDomains) open() }
+    private val reopenLater = Runnable { if (tunnel != null && rules.domains != tunnelDomains) open() }
 
     /**
      * The network the phone is really on, asked anew for every lookup so it's right after switching
@@ -122,18 +124,15 @@ class BlockerVpnService : VpnService() {
     private fun refresh() {
         main.removeCallbacks(refreshLater)
         val now = System.currentTimeMillis()
-        val state = blocker.state.value
-        val block = state.activeBlock(now)
-        if (block == null) {
+        if (!blocker.state.value.isBlocking(now)) {
             stop()
             return
         }
-        domains = state.domains(blocker.catalog)
-        endsAt = block.endsAt ?: Long.MAX_VALUE
-        block.endsAt?.let { main.postDelayed(refreshLater, it - now) }
+        val current = rulesAt(now).also { rules = it }
+        if (current.until != Long.MAX_VALUE) main.postDelayed(refreshLater, current.until - now)
         if (tunnel == null) {
             if (!open()) return
-        } else if (domains != tunnelDomains) {
+        } else if (current.domains != tunnelDomains) {
             // New lookups already follow the new list. Give the user a moment to finish editing,
             // then make programs forget the addresses they know.
             main.removeCallbacks(reopenLater)
@@ -141,6 +140,11 @@ class BlockerVpnService : VpnService() {
         }
         watcher.start(scope)
         showNotification()
+    }
+
+    private fun rulesAt(now: Long): Rules {
+        val state = blocker.state.value
+        return Rules(state.domains(blocker.catalog, now), state.nextEnd(now) ?: Long.MAX_VALUE)
     }
 
     /**
@@ -175,7 +179,7 @@ class BlockerVpnService : VpnService() {
             return false
         }
         val old = tunnel
-        tunnelDomains = domains
+        tunnelDomains = rules.domains
         tunnel = Tunnel(device, DnsRelay(::phoneNetwork), ::isBlocked) { gone -> main.post { if (tunnel === gone) interrupted() } }
         old?.close()
         blocker.filtering.value = true
@@ -184,13 +188,15 @@ class BlockerVpnService : VpnService() {
     }
 
     private fun isBlocked(name: String): Boolean {
-        if (System.currentTimeMillis() >= endsAt) {
-            main.post(refreshLater) // the timer is late because the phone slept
-            return false
+        val now = System.currentTimeMillis()
+        var current = rules
+        if (now >= current.until) { // the timer is late because the phone slept
+            current = rulesAt(now)
+            main.post(refreshLater)
         }
         // Firefox asks for this name to find out whether the network filters DNS. If it "doesn't
         // exist", Firefox doesn't switch to its own DNS servers by itself.
-        return name == FIREFOX_CANARY || domains.coversHost(name)
+        return name == FIREFOX_CANARY || current.domains.coversHost(name)
     }
 
     /** The user turned the VPN off in Android's settings, or another VPN was started. */
@@ -199,7 +205,7 @@ class BlockerVpnService : VpnService() {
     }
 
     private fun interrupted() {
-        if (tunnel != null && blocker.state.value.activeBlock(System.currentTimeMillis()) != null) Notifications.interrupted(this)
+        if (tunnel != null && blocker.state.value.isBlocking(System.currentTimeMillis())) Notifications.interrupted(this)
         stop()
     }
 

@@ -12,7 +12,8 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import org.openblocker.android.apps.AppAccess
 import org.openblocker.android.ui.countLabel
-import org.openblocker.android.ui.formatTime
+import org.openblocker.android.ui.shortName
+import org.openblocker.android.ui.untilLabel
 
 object Notifications {
     const val BLOCKING_ID = 1
@@ -30,10 +31,9 @@ object Notifications {
     /** The permanent, silent notification Android requires while the filter runs. */
     fun blocking(context: Context, blocker: Blocker): Notification {
         createChannels(context)
-        val state = blocker.state.value
-        val apps = if (AppAccess.check(context).granted) blocker.blockedApps(state, blocker.apps.value).size else 0
-        val count = countLabel(context.resources, state.domains(blocker.catalog).size, apps)
-        val endsAt = state.block?.endsAt
+        val lists = blocker.state.value.active(System.currentTimeMillis())
+        val apps = if (AppAccess.check(context).granted) blocker.blockedApps(lists, blocker.apps.value).size else 0
+        val count = countLabel(context.resources, lists.flatMapTo(mutableSetOf()) { it.websites(blocker.catalog) }.size, apps)
         val privateDns = blocker.privateDnsProvider()
         val title = if (privateDns == null) {
             context.getString(R.string.notification_blocking, count)
@@ -42,13 +42,14 @@ object Notifications {
         }
         val text = when {
             privateDns != null -> context.getString(R.string.private_dns_blocking_text, privateDns)
-            endsAt == null -> context.getString(R.string.until_turned_off)
-            else -> context.getString(R.string.until_time, formatTime(context, endsAt))
+            lists.size == 1 -> untilLabel(context, lists.single().block?.endsAt)
+            // "Instagram: until you turn it off", one line each
+            else -> lists.joinToString("\n") { shortName(context, blocker, it) + ": " + untilLabel(context, it.block?.endsAt) }
         }
         return NotificationCompat.Builder(context, BLOCKING)
             .setSmallIcon(R.drawable.ic_shield)
             .setContentTitle(title)
-            .setContentText(text)
+            .setContentText(text.replace("\n", " · "))
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(openApp(context))
             .setOngoing(true)

@@ -2,9 +2,6 @@
 <resources>
     <string name="app_name" translatable="false">OpenBlocker</string>
 
-    <string name="tab_block">Block</string>
-    <string name="tab_list">Block list</string>
-
     <!-- Status -->
     <string name="nothing_blocked">Nothing blocked</string>
     <string name="nothing_blocked_hint">Every website and app is available right now.</string>
@@ -27,12 +24,15 @@
     <string name="paused_title">Blocking is paused</string>
     <string name="paused_text">The filter was turned off in Android\'s settings, or another VPN took its place. Android allows only one at a time.</string>
     <string name="turn_back_on">Turn back on</string>
+    <string name="not_running">Not running</string>
+    <string name="new_block">New block</string>
+    <string name="start">Start</string>
+    <string name="change">Change</string>
+    <string name="change_entry">Change %1$s</string>
 
-    <!-- Quick block -->
-    <string name="quick_block">Quick block</string>
+    <!-- Setting up a block -->
     <string name="what">What</string>
     <string name="nothing_selected">Nothing chosen yet</string>
-    <string name="choose">Choose</string>
     <string name="how_long">For how long</string>
     <string name="minutes">%1$d min</string>
     <string name="hours">%1$d h</string>
@@ -60,6 +60,8 @@
         <item quantity="other">At least %1$d characters</item>
     </plurals>
     <string name="start_blocking">Start blocking</string>
+    <string name="set_up_block">Set up block</string>
+    <string name="delete_block">Delete this block</string>
 
     <string name="lock_title">Lock it until %1$s?</string>
     <string name="lock_text">Until then you can\'t stop or shorten the block here, and you can add websites and apps but not remove any. Restarting the phone doesn\'t end it.</string>
@@ -68,7 +70,7 @@
 
     <!-- Unlocking -->
     <string name="unlock">Unlock</string>
-    <string name="unlock_title">Unlock this block?</string>
+    <string name="unlock_title">Unlock %1$s?</string>
     <string name="unlock_text">Type the text below exactly to stop the block early. Is this really worth it?</string>
     <string name="start_typing">Start typing…</string>
     <string name="only_typing">You have to type it letter by letter.</string>
@@ -91,21 +93,26 @@
     <string name="open_settings">Open settings</string>
 
     <!-- Websites -->
-    <string name="your_websites">Your websites</string>
-    <string name="add_hint">Website, e.g. reddit.com</string>
+    <string name="add_hint">Instagram, reddit.com, …</string>
     <string name="add">Add</string>
-    <string name="invalid_site">That doesn\'t look like a website. Try something like reddit.com.</string>
+    <string name="what_to_block">What to block</string>
+    <string name="websites_and_apps">Websites and apps</string>
+    <string name="nothing_added">Type a name or an address. A website is blocked with everything that belongs to it, like m.reddit.com.</string>
+    <string name="kind_website">Website</string>
+    <string name="kind_app">App</string>
+    <string name="kind_both">Website and app</string>
+    <string name="pick_one">Tap the one you mean.</string>
+    <string name="already_blocked">Already part of this block</string>
+    <string name="show_more">Show more</string>
+    <string name="show_less">Show less</string>
+    <string name="invalid_site">That\'s neither a website nor an app on this phone. Try something like reddit.com.</string>
     <string name="part_of_site">Only whole websites can be blocked on the phone, not parts of them.</string>
     <string name="block_all_of">Block all of %1$s</string>
-    <string name="no_own_sites">None yet. A website is blocked with everything that belongs to it, like m.reddit.com.</string>
     <string name="remove_entry">Remove %1$s</string>
-    <string name="locked_list_text">While the block is running, you can add websites and apps, but not remove any.</string>
-    <string name="your_apps">Your apps</string>
-    <string name="no_own_apps">None yet. Apps that belong to a category below are blocked with it.</string>
+    <string name="locked_list_text">While this block is running, you can add websites and apps, but not remove any.</string>
     <string name="choose_apps">Choose apps</string>
     <string name="search_apps">Search apps</string>
     <string name="no_app_found">No app found</string>
-    <string name="by_category">Blocked by a category</string>
     <string name="done">Done</string>
     <string name="categories">Categories</string>
     <string name="apps_on_phone">Apps: %1$s</string>
@@ -140,12 +147,12 @@
 
     <!-- Help -->
     <string name="help_title">A website still opens?</string>
-    <string name="help_text">• Reload the page: it may have been loaded before the block.\n• If you picked a “secure DNS” provider in your browser\'s privacy settings, turn it off there. The browser looks websites up on its own otherwise.\n• Apps that aren\'t on your block list are only affected as far as they use the blocked websites.</string>
+    <string name="help_text">• Reload the page: it may have been loaded before the block.\n• If you picked a “secure DNS” provider in your browser\'s privacy settings, turn it off there. The browser looks websites up on its own otherwise.\n• Apps that you didn\'t block are only affected as far as they use the blocked websites.</string>
     <string name="offline_note">Works entirely on this phone: no account, no servers, no statistics.</string>
     <string name="version">OpenBlocker %1$s · open source (AGPL-3.0)</string>
 
     <!-- Notifications -->
-    <string name="channel_blocking">Running block</string>
+    <string name="channel_blocking">Running blocks</string>
     <string name="channel_interrupted">Blocking was interrupted</string>
     <string name="notification_blocking">Blocking %1$s</string>
 </resources>

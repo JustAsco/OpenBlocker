@@ -38,6 +38,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -49,13 +50,14 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.openblocker.android.Blocker
 import org.openblocker.android.R
-import org.openblocker.android.core.AppState
 import org.openblocker.android.core.Block
-import org.openblocker.android.core.Domains
+import org.openblocker.android.core.BlockList
 import org.openblocker.android.core.UnlockStyle
+import org.openblocker.android.core.endOfDay
 import org.openblocker.android.core.insertedCharacters
 import java.time.Instant
 import java.time.ZoneId
@@ -64,11 +66,11 @@ import java.util.Locale
 
 /** Ends a block early, after typing a long text. Fills the screen, because the keyboard takes half of it. */
 @Composable
-fun UnlockScreen(blocker: Blocker, state: AppState, block: Block, onClose: () -> Unit) {
+fun UnlockScreen(blocker: Blocker, list: BlockList, block: Block, onClose: () -> Unit) {
     // Kept while the phone is turned, along with what has been typed.
     val language = stringResource(R.string.texts_language)
-    val name = nameOfBlocked(blocker, state)
-    val text = rememberSaveable { createText(blocker, state, block, language, name) }
+    val name = names(LocalContext.current, blocker, list).firstOrNull().orEmpty() // all of them could be a lot to type
+    val text = rememberSaveable { createText(blocker, list, block, language, name) }
     val typed = rememberTextFieldState()
     var pasted by remember { mutableStateOf(false) }
 
@@ -78,7 +80,7 @@ fun UnlockScreen(blocker: Blocker, state: AppState, block: Block, onClose: () ->
 
     BackHandler(onBack = onClose)
     fun unlock() {
-        if (text.contentEquals(typed.text) && blocker.update { it.unlock(System.currentTimeMillis()) }) onClose()
+        if (text.contentEquals(typed.text) && blocker.update { state -> state.edit(list.id) { it.unlock(System.currentTimeMillis()) } }) onClose()
     }
 
     Surface(color = MaterialTheme.colorScheme.background) {
@@ -89,8 +91,13 @@ fun UnlockScreen(blocker: Blocker, state: AppState, block: Block, onClose: () ->
                 Modifier.padding(horizontal = 16.dp, vertical = if (cramped) 4.dp else 16.dp),
                 verticalArrangement = Arrangement.spacedBy(if (cramped) 4.dp else 12.dp),
             ) {
-                if (!cramped) Text(stringResource(R.string.unlock_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                Challenge(text, answer.length, correct, monospace = state.unlockText.style == UnlockStyle.RANDOM, cramped, Modifier.weight(1f))
+                if (!cramped) {
+                    Text(
+                        stringResource(R.string.unlock_title, shortName(LocalContext.current, blocker, list)),
+                        maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                Challenge(text, answer.length, correct, monospace = list.unlockText.style == UnlockStyle.RANDOM, cramped, Modifier.weight(1f))
                 val focus = remember { FocusRequester() }
                 LaunchedEffect(focus) { focus.requestFocus() }
                 OutlinedTextField(
@@ -184,17 +191,11 @@ private class OnlyTyping(private val onEdit: (refused: Boolean) -> Unit) : Input
     }
 }
 
-/** Names one of the blocked things for the sentences; all of them could be a long list. */
-@Composable
-private fun nameOfBlocked(blocker: Blocker, state: AppState): String =
-    blocker.catalog.categories.find { it.id in state.categories }?.label() ?: state.sites.firstOrNull()?.let(Domains::display)
-        ?: state.apps.firstOrNull()?.let(blocker.installed::name).orEmpty()
-
-private fun createText(blocker: Blocker, state: AppState, block: Block, language: String, name: String): String {
+private fun createText(blocker: Blocker, list: BlockList, block: Block, language: String, name: String): String {
     val now = System.currentTimeMillis()
     // A block without an end: the sentences talk about the rest of today.
     val end = block.endsAt ?: endOfDay(now)
     // Not in the phone's own format, which can contain characters that no keyboard has.
     val until = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT).format(Instant.ofEpochMilli(end).atZone(ZoneId.systemDefault()))
-    return blocker.unlockTexts.create(state.unlockText, language, name, minutesLeft = (end - now) / 60_000, until)
+    return blocker.unlockTexts.create(list.unlockText, language, name, minutesLeft = (end - now) / 60_000, until)
 }

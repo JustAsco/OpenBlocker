@@ -35,7 +35,7 @@ class AppWatcher(private val context: Context, private val blocker: Blocker) {
         if (job?.isActive == true) return
         job = scope.launch(Dispatchers.Default) {
             val watch = Watch()
-            while (isActive && power.isInteractive && blocker.state.value.activeBlock(System.currentTimeMillis()) != null) {
+            while (isActive && power.isInteractive && blocker.state.value.isBlocking(System.currentTimeMillis())) {
                 if (AppAccess.check(context).granted) {
                     watch.look()
                     delay(LOOK_EVERY_MS)
@@ -82,7 +82,9 @@ class AppWatcher(private val context: Context, private val blocker: Blocker) {
         }
 
         private fun isBlocked(app: String): Boolean =
-            app !in neverBlocked && blocker.state.value.blocksApp(app, games.getOrPut(app) { blocker.installed.isGame(app) }, blocker.catalog)
+            app !in neverBlocked && blocker.state.value
+                .blocking(app, games.getOrPut(app) { blocker.installed.isGame(app) }, blocker.catalog, System.currentTimeMillis())
+                .isNotEmpty()
 
         /** Catches up with what happened since the last look. */
         @Suppress("DEPRECATION") // the new names of the events mean the same, but don't exist on Android 8 and 9

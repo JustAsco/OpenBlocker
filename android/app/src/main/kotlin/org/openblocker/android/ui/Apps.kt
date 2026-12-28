@@ -58,7 +58,7 @@ import org.openblocker.android.Blocker
 import org.openblocker.android.R
 import org.openblocker.android.apps.AppAccess
 import org.openblocker.android.apps.InstalledApp
-import org.openblocker.android.core.AppState
+import org.openblocker.android.core.BlockList
 
 @Composable
 fun AppIcon(blocker: Blocker, packageName: String, size: Dp) {
@@ -110,11 +110,11 @@ private fun Permission(name: Int, why: Int, granted: Boolean, onAllow: () -> Uni
 
 /** All installed apps, to tick the ones to block. */
 @Composable
-fun AppPicker(blocker: Blocker, state: AppState, now: Long, onClose: () -> Unit) {
+fun AppPicker(blocker: Blocker, list: BlockList, now: Long, onClose: () -> Unit) {
     val all by blocker.apps.collectAsStateWithLifecycle()
     var search by rememberSaveable { mutableStateOf("") }
     val found = remember(all, search) { all.filter { it.name.contains(search.trim(), ignoreCase = true) } }
-    val locked = state.isLocked(now)
+    val locked = list.isLocked(now)
 
     BackHandler(onBack = onClose)
     Surface(color = MaterialTheme.colorScheme.background) {
@@ -130,9 +130,9 @@ fun AppPicker(blocker: Blocker, state: AppState, now: Long, onClose: () -> Unit)
             )
             LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
                 items(found, key = { it.packageName }) { app ->
-                    val chosen = app.packageName in state.apps
-                    AppRow(blocker, app, chosen, byCategory = !chosen && state.blocksApp(app.packageName, app.isGame, blocker.catalog), enabled = !(locked && chosen)) { on ->
-                        blocker.update { if (on) it.addApp(app.packageName) else it.removeApp(app.packageName, System.currentTimeMillis()) }
+                    val chosen = app.packageName in list.apps
+                    AppRow(blocker, app, chosen, otherwise = !chosen && list.blocksApp(app.packageName, app.isGame, blocker.catalog), enabled = !(locked && chosen)) { on ->
+                        if (on) blocker.addApp(list.id, app.packageName) else blocker.edit(list.id) { it.removeApp(app.packageName, System.currentTimeMillis()) }
                     }
                 }
                 if (found.isEmpty() && all.isNotEmpty()) {
@@ -145,7 +145,7 @@ fun AppPicker(blocker: Blocker, state: AppState, now: Long, onClose: () -> Unit)
 }
 
 @Composable
-private fun AppRow(blocker: Blocker, app: InstalledApp, chosen: Boolean, byCategory: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+private fun AppRow(blocker: Blocker, app: InstalledApp, chosen: Boolean, otherwise: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().toggleable(chosen, enabled = enabled, role = Role.Checkbox, onValueChange = onChange).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -154,7 +154,7 @@ private fun AppRow(blocker: Blocker, app: InstalledApp, chosen: Boolean, byCateg
         AppIcon(blocker, app.packageName, 40.dp)
         Column(Modifier.weight(1f)) {
             Text(app.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
-            if (byCategory) Text(stringResource(R.string.by_category), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (otherwise) Text(stringResource(R.string.already_blocked), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Checkbox(checked = chosen, onCheckedChange = null, enabled = enabled)
     }
@@ -165,8 +165,11 @@ private fun AppRow(blocker: Blocker, app: InstalledApp, chosen: Boolean, byCateg
 fun BlockedScreen(blocker: Blocker, app: String, onHome: () -> Unit, onOpenBlocker: () -> Unit, onOver: () -> Unit) {
     val state by blocker.state.collectAsStateWithLifecycle()
     val now = rememberNow()
-    val block = state.activeBlock(now)
-    LaunchedEffect(block == null) { if (block == null) onOver() }
+    val isGame = remember(app) { blocker.installed.isGame(app) }
+    val blocks = state.blocking(app, isGame, blocker.catalog, now).mapNotNull { it.block }
+    LaunchedEffect(blocks.isEmpty()) { if (blocks.isEmpty()) onOver() }
+    // Several blocks can cover it: free again when the last of them ends.
+    val endsAt = if (blocks.any { it.endsAt == null }) null else blocks.mapNotNull { it.endsAt }.maxOrNull()
 
     val name = remember(app) { blocker.installed.name(app) }
     Surface(color = MaterialTheme.colorScheme.background) {
@@ -183,9 +186,8 @@ fun BlockedScreen(blocker: Blocker, app: String, onHome: () -> Unit, onOpenBlock
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
             )
-            val endsAt = block?.endsAt
             Text(
-                if (endsAt == null) stringResource(R.string.until_turned_off) else stringResource(R.string.until_time, formatTime(LocalContext.current, endsAt)),
+                if (blocks.isEmpty()) "" else untilLabel(LocalContext.current, endsAt),
                 Modifier.padding(top = 8.dp),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

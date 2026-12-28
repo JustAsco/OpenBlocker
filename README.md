@@ -45,11 +45,12 @@ If you made a lock you can't live with (say, a locked schedule that runs 24/7), 
 
 A small app of its own (Android 8 or newer, in `android/`) that does one thing: block websites, in every browser on the phone, and apps.
 
-- Pick from the same built-in categories as on the PC, and add your own websites and apps. A website is blocked with all its subdomains. Categories include the matching apps: “Social media” blocks instagram.com and the Instagram app, “Gaming” every game on the phone.
+- Run as many blocks at once as you like, each with its own websites and apps, duration and strictness: Instagram always, YouTube for 4 hours. Whatever is on any running block is blocked. A block that is over stays on the start page, ready to be started again.
+- Pick single services like “Instagram”, whole categories (the same as on the PC), or any other website or app. A service is its website and its app in one; a website is blocked with all its subdomains. “Social media” blocks instagram.com and the Instagram app along with all the others, “Gaming” every game on the phone.
 - Opening a blocked app shows a block screen instead.
 - Block for 25 minutes up to 8 hours, for the rest of the day, or until you turn it off.
-- *Flexible* blocks can be stopped any time. *Type to unlock* ones only after typing a long text: random characters or sentences about why you want to stop early, 20 to 500 characters, letter by letter (no pasting, suggestions or swiping). *Locked* ones can't be stopped in the app before the time is up. Blocks of the last two kinds can be extended, and you can add websites and apps but not remove any.
-- A running block continues after restarting the phone or updating the app.
+- *Flexible* blocks can be stopped any time. *Type to unlock* ones only after typing a long text: random characters or sentences about why you want to stop early, 20 to 500 characters, letter by letter (no pasting, suggestions or swiping). *Locked* ones can't be stopped in the app before the time is up. Blocks of the last two kinds can be extended, and you can add websites and apps but not remove any. Your other blocks aren't affected by that.
+- Running blocks continue after restarting the phone or updating the app.
 
 **It works offline.** No account, no sync, no statistics, no downloads: the app never contacts a server of its own accord, and it isn't connected to the desktop app.
 
@@ -128,7 +129,7 @@ src-tauri/
   windows/hooks.nsh      Installer hooks: register the service, refuse to uninstall during a lock
 android/                 The Android app; uses core/catalog.json and core/texts.json, otherwise independent
   app/src/main/kotlin/org/openblocker/android/
-    core/                Domains, categories, lock rules and unlock texts (unit-tested)
+    core/                Domains, categories, blocks with their lock rules, and unlock texts (unit-tested)
     vpn/                 The DNS filter; DnsRelay.kt is the only code that opens connections
     apps/                Installed apps, the permissions for blocking them, and the watcher that does it
     ui/                  Screens
@@ -174,6 +175,7 @@ android/                 The Android app; uses core/catalog.json and core/texts.
 - [ ] Automatic sync and end-to-end encryption of the synced data
 - [ ] Sign in with Google; email confirmation and password reset (need an SMTP server for the Supabase project)
 - [x] **Android app** that blocks websites and apps, completely offline (see [above](#android-app))
+- [x] Android app: several blocks at once
 - [ ] Android app: weekly schedule
 - [ ] **iOS app**, and phone apps synced with the desktop (needs user accounts), so you can, for example, lock your phone from your PC. Far in the future: phones only allow this through their parental-control/Screen Time APIs
 

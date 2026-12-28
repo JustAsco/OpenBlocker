@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tab_block">Sperren</string>
-    <string name="tab_list">Sperrliste</string>
-
     <string name="nothing_blocked">Nichts gesperrt</string>
     <string name="nothing_blocked_hint">Gerade ist jede Website und App verfügbar.</string>
     <string name="blocking_now">Jetzt gesperrt</string>
@@ -24,11 +21,14 @@
     <string name="paused_title">Die Sperre ist unterbrochen</string>
     <string name="paused_text">Der Filter wurde in den Android-Einstellungen ausgeschaltet oder ein anderes VPN hat ihn abgelöst. Android erlaubt nur eines gleichzeitig.</string>
     <string name="turn_back_on">Wieder einschalten</string>
+    <string name="not_running">Nicht aktiv</string>
+    <string name="new_block">Neue Sperre</string>
+    <string name="start">Starten</string>
+    <string name="change">Ändern</string>
+    <string name="change_entry">%1$s ändern</string>
 
-    <string name="quick_block">Schnellsperre</string>
     <string name="what">Was</string>
     <string name="nothing_selected">Noch nichts ausgewählt</string>
-    <string name="choose">Auswählen</string>
     <string name="how_long">Wie lange</string>
     <string name="minutes">%1$d Min.</string>
     <string name="hours">%1$d Std.</string>
@@ -56,6 +56,8 @@
         <item quantity="other">Mindestens %1$d Zeichen</item>
     </plurals>
     <string name="start_blocking">Sperre starten</string>
+    <string name="set_up_block">Sperre einrichten</string>
+    <string name="delete_block">Diese Sperre löschen</string>
 
     <string name="lock_title">Bis %1$s festlegen?</string>
     <string name="lock_text">Bis dahin kannst du die Sperre hier weder beenden noch verkürzen, und du kannst Websites und Apps hinzufügen, aber keine entfernen. Ein Neustart des Handys beendet sie nicht.</string>
@@ -63,7 +65,7 @@
     <string name="go_back">Zurück</string>
 
     <string name="unlock">Entsperren</string>
-    <string name="unlock_title">Diese Sperre aufheben?</string>
+    <string name="unlock_title">%1$s entsperren?</string>
     <string name="unlock_text">Tippe den Text unten genau ab, um die Sperre vorzeitig zu beenden. Ist es das wirklich wert?</string>
     <string name="start_typing">Fang an zu tippen…</string>
     <string name="only_typing">Du musst ihn Buchstabe für Buchstabe tippen.</string>
@@ -82,21 +84,26 @@
     <string name="private_dns_blocking_text">„Privates DNS“ wurde während der Sperre auf „%1$s“ gestellt. Das verträgt sich nicht mit OpenBlocker. Stelle es in den Netzwerkeinstellungen von Android zurück auf „Automatisch“.</string>
     <string name="open_settings">Einstellungen öffnen</string>
 
-    <string name="your_websites">Deine Websites</string>
-    <string name="add_hint">Website, z. B. reddit.com</string>
+    <string name="add_hint">Instagram, reddit.com, …</string>
     <string name="add">Hinzufügen</string>
-    <string name="invalid_site">Das sieht nicht nach einer Website aus. Versuche es mit etwas wie reddit.com.</string>
+    <string name="what_to_block">Was gesperrt wird</string>
+    <string name="websites_and_apps">Websites und Apps</string>
+    <string name="nothing_added">Tippe einen Namen oder eine Adresse ein. Eine Website wird mit allem gesperrt, was zu ihr gehört, zum Beispiel m.reddit.com.</string>
+    <string name="kind_website">Website</string>
+    <string name="kind_app">App</string>
+    <string name="kind_both">Website und App</string>
+    <string name="pick_one">Tippe an, was du meinst.</string>
+    <string name="already_blocked">Schon Teil dieser Sperre</string>
+    <string name="show_more">Mehr anzeigen</string>
+    <string name="show_less">Weniger anzeigen</string>
+    <string name="invalid_site">Das ist weder eine Website noch eine App auf diesem Handy. Versuche es mit etwas wie reddit.com.</string>
     <string name="part_of_site">Auf dem Handy lassen sich nur ganze Websites sperren, keine Teile davon.</string>
     <string name="block_all_of">%1$s ganz sperren</string>
-    <string name="no_own_sites">Noch keine. Eine Website wird mit allem gesperrt, was zu ihr gehört, zum Beispiel m.reddit.com.</string>
     <string name="remove_entry">%1$s entfernen</string>
-    <string name="locked_list_text">Solange die Sperre läuft, kannst du Websites und Apps hinzufügen, aber keine entfernen.</string>
-    <string name="your_apps">Deine Apps</string>
-    <string name="no_own_apps">Noch keine. Apps, die zu einer Kategorie unten gehören, werden mit ihr gesperrt.</string>
+    <string name="locked_list_text">Solange diese Sperre läuft, kannst du Websites und Apps hinzufügen, aber keine entfernen.</string>
     <string name="choose_apps">Apps auswählen</string>
     <string name="search_apps">Apps suchen</string>
     <string name="no_app_found">Keine App gefunden</string>
-    <string name="by_category">Durch eine Kategorie gesperrt</string>
     <string name="done">Fertig</string>
     <string name="categories">Kategorien</string>
     <string name="apps_on_phone">Apps: %1$s</string>
@@ -129,11 +136,11 @@
     <string name="open_openblocker">OpenBlocker öffnen</string>
 
     <string name="help_title">Eine Website öffnet sich trotzdem?</string>
-    <string name="help_text">• Lade die Seite neu: Vielleicht wurde sie vor der Sperre geladen.\n• Falls du in den Datenschutzeinstellungen deines Browsers einen Anbieter für „sicheres DNS“ gewählt hast, schalte das dort aus. Sonst schlägt der Browser Websites selbst nach.\n• Apps, die nicht auf deiner Sperrliste stehen, sind nur so weit betroffen, wie sie die gesperrten Websites benutzen.</string>
+    <string name="help_text">• Lade die Seite neu: Vielleicht wurde sie vor der Sperre geladen.\n• Falls du in den Datenschutzeinstellungen deines Browsers einen Anbieter für „sicheres DNS“ gewählt hast, schalte das dort aus. Sonst schlägt der Browser Websites selbst nach.\n• Apps, die du nicht gesperrt hast, sind nur so weit betroffen, wie sie die gesperrten Websites benutzen.</string>
     <string name="offline_note">Läuft komplett auf diesem Handy: kein Konto, keine Server, keine Statistik.</string>
     <string name="version">OpenBlocker %1$s · Open Source (AGPL-3.0)</string>
 
-    <string name="channel_blocking">Laufende Sperre</string>
+    <string name="channel_blocking">Laufende Sperren</string>
     <string name="channel_interrupted">Sperre wurde unterbrochen</string>
     <string name="notification_blocking">Gesperrt: %1$s</string>
 </resources>
