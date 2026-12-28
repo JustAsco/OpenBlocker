@@ -33,7 +33,12 @@ pub fn extension_rules(state: &State, active: &[ActiveBlock]) -> bridge::Rules {
         until: active.iter().map(|b| b.ends_at).max(),
         lists,
         youtube_channels: engine::youtube_channels(state, active).map(|c| c.into_iter().collect()),
-        youtube_subscriptions: engine::youtube_subscriptions(state, active).0,
+        youtube_channel_rules: engine::youtube_channel_rules(state, active),
+        youtube_subscriptions: {
+            let rules = engine::youtube_channel_rules(state, active);
+            !rules.is_empty() && rules.iter().all(|r| r.subscriptions)
+        },
+        youtube_subscriptions_needed: engine::youtube_subscriptions(state, active).0,
         youtube_subscriptions_locked: engine::youtube_subscriptions(state, active).1,
         hide_short_video_feeds: state.settings.hide_short_video_feeds,
         latest_version: bridge::extension_version(),

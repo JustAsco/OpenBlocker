@@ -383,22 +383,48 @@ pub fn restricts_youtube(list: &BlockList) -> bool {
     !list.youtube_channels.is_empty() || list.youtube_subscriptions
 }
 
-/// If an active list restricts YouTube to chosen channels: the channels
-/// whose videos may play (union of all such lists). `None` = no restriction.
-/// The set can be empty when the only allowed channels are subscriptions
-/// (see [`youtube_subscriptions`]).
-pub fn youtube_channels(state: &State, blocks: &[ActiveBlock]) -> Option<BTreeSet<String>> {
-    let ids: BTreeSet<&str> = blocks.iter().map(|b| b.list_id.as_str()).collect();
-    let mut out: Option<BTreeSet<String>> = None;
-    for list in state.lists.iter().filter(|l| ids.contains(l.id.as_str()) && restricts_youtube(l)) {
-        out.get_or_insert_with(BTreeSet::new).extend(list.youtube_channels.iter().cloned());
-    }
-    out
+/// What one active list allows on YouTube: its picked channels, and your
+/// subscriptions if it says so.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChannelRule {
+    pub channels: BTreeSet<String>,
+    pub subscriptions: bool,
 }
 
-/// While YouTube is restricted: do subscribed channels count as allowed, and
-/// is that locked (then new subscriptions mustn't open new channels)?
-/// Like picked channels, subscriptions count if any active list allows them.
+/// One rule per active list that restricts YouTube. A channel may play only
+/// if *every* rule allows it: two lists together are as strict as both, so
+/// starting another block can never open channels the first one forbids.
+/// Empty = no restriction.
+pub fn youtube_channel_rules(state: &State, blocks: &[ActiveBlock]) -> Vec<ChannelRule> {
+    let ids: BTreeSet<&str> = blocks.iter().map(|b| b.list_id.as_str()).collect();
+    state
+        .lists
+        .iter()
+        .filter(|l| ids.contains(l.id.as_str()) && restricts_youtube(l))
+        .map(|l| ChannelRule {
+            channels: l.youtube_channels.iter().cloned().collect(),
+            subscriptions: l.youtube_subscriptions,
+        })
+        .collect()
+}
+
+/// If an active list restricts YouTube: the picked channels every such list
+/// allows (their intersection), `None` = no restriction. Subscriptions come
+/// on top only where every list allows them (see [`youtube_channel_rules`]
+/// for the exact rule; channels named differently in two lists, @handle vs.
+/// id, are matched by the extension).
+pub fn youtube_channels(state: &State, blocks: &[ActiveBlock]) -> Option<BTreeSet<String>> {
+    youtube_channel_rules(state, blocks)
+        .into_iter()
+        .map(|r| r.channels)
+        .reduce(|a, b| a.intersection(&b).cloned().collect())
+}
+
+/// While YouTube is restricted: does any active list let subscriptions count
+/// (so the extension needs to read them), and is that locked (then new
+/// subscriptions mustn't open new channels)? Whether they really count is
+/// decided per list by [`youtube_channel_rules`].
 pub fn youtube_subscriptions(state: &State, blocks: &[ActiveBlock]) -> (bool, bool) {
     let with_subs: Vec<&BlockList> = state
         .lists
@@ -1417,6 +1443,29 @@ mod tests {
     }
 
     #[test]
+    fn overlapping_channel_restrictions_intersect() {
+        // Two blocks with channel lists: only channels on both lists play.
+        // Starting a second block must never open channels the first forbids.
+        let local = at(4, 12, 0);
+        let now = 1_000_000;
+        let mut st = State::default();
+        st.lists[0].youtube_channels = vec!["@a".into(), "@b".into()];
+        st.lists[1].youtube_channels = vec!["@b".into(), "@c".into()];
+        st.sessions.push(Session { id: "s".into(), list_id: "social".into(), started_at: 0, ends_at: now + MINUTE_MS, lock: LockMode::None });
+        let one = active_blocks(&st, now, &local);
+        assert_eq!(youtube_channels(&st, &one), Some(["@a".to_string(), "@b".to_string()].into()));
+        st.sessions.push(Session { id: "t".into(), list_id: "video".into(), started_at: 0, ends_at: now + MINUTE_MS, lock: LockMode::None });
+        let two = active_blocks(&st, now, &local);
+        assert_eq!(youtube_channels(&st, &two), Some(["@b".to_string()].into()));
+        // No overlap: nothing plays.
+        st.lists[1].youtube_channels = vec!["@c".into()];
+        assert_eq!(youtube_channels(&st, &two), Some(BTreeSet::new()));
+        // A list that doesn't restrict YouTube doesn't open anything up.
+        st.lists[1].youtube_channels.clear();
+        assert_eq!(youtube_channels(&st, &two), Some(["@a".to_string(), "@b".to_string()].into()));
+    }
+
+    #[test]
     fn youtube_subscriptions_only() {
         let local = at(4, 12, 0);
         let now = 1_000_000;
@@ -1433,13 +1482,17 @@ mod tests {
         assert!(lock_violation(&old, &new, now, &local).is_some(), "turning it off drops the restriction");
         new.lists[1].youtube_channels = vec!["@a".into()];
         assert!(lock_violation(&old, &new, now, &local).is_some(), "swapping subscriptions for another channel");
-        // Combined with another restricting list: picked channels and
-        // subscriptions add up, like channels of several lists do.
+        // Combined with another restricting list, both must allow a channel:
+        // "@a" only plays if it's also one of the subscriptions.
         let mut both = old.clone();
         both.lists[0].youtube_channels = vec!["@a".into()];
         both.sessions.push(Session { id: "t".into(), list_id: "social".into(), started_at: 0, ends_at: now + MINUTE_MS, lock: LockMode::None });
         let blocks = active_blocks(&both, now, &local);
-        assert_eq!(youtube_channels(&both, &blocks), Some(["@a".to_string()].into()));
+        assert_eq!(youtube_channels(&both, &blocks), Some(BTreeSet::new()));
+        let rules = youtube_channel_rules(&both, &blocks);
+        assert_eq!(rules.len(), 2);
+        assert!(rules.contains(&ChannelRule { channels: ["@a".to_string()].into(), subscriptions: false }));
+        assert!(rules.contains(&ChannelRule { channels: BTreeSet::new(), subscriptions: true }));
         assert_eq!(youtube_subscriptions(&both, &blocks), (true, true));
         // Not active: nothing restricted.
         let later = active_blocks(&old, now + 2 * 60 * MINUTE_MS, &local);
