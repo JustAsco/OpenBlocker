@@ -76,9 +76,12 @@ fun AppAccessCard(access: AppAccess, onWebsitesOnly: (() -> Unit)?) = Card(borde
     IconText(R.drawable.ic_alert, stringResource(R.string.access_title), Amber)
     Text(stringResource(R.string.access_text), Modifier.padding(vertical = 12.dp), style = MaterialTheme.typography.bodyMedium)
     Permission(R.string.access_usage, R.string.access_usage_text, access.usage) { AppAccess.openUsageSettings(context) }
-    Permission(R.string.access_overlay, R.string.access_overlay_text, access.overlay) { AppAccess.openOverlaySettings(context) }
+    // Since Android 11, apps can only open the list of all apps there.
+    val overlayText = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) R.string.access_overlay_text_list else R.string.access_overlay_text
+    Permission(R.string.access_overlay, overlayText, access.overlay) { AppAccess.openOverlaySettings(context) }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-        // Android's hurdle for apps from outside a store. It only offers the way around it once you ran into it.
+        // Android's hurdle for apps from outside a store. The app info only offers the way around
+        // it after the greyed-out switch was tapped.
         Text(
             stringResource(R.string.access_restricted),
             Modifier.padding(top = 12.dp),

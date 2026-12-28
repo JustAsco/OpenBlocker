@@ -118,7 +118,8 @@
     <string name="access_usage_text">Um zu sehen, welche App offen ist</string>
     <string name="access_overlay">Über anderen Apps einblenden</string>
     <string name="access_overlay_text">Um den Sperrbildschirm darüber zu zeigen</string>
-    <string name="access_restricted">Falls Android das eine „eingeschränkte Einstellung“ nennt: Öffne die App-Info, tippe oben rechts auf die drei Punkte und wähle „Eingeschränkte Einstellungen zulassen“. Versuche es dann hier noch einmal.</string>
+    <string name="access_overlay_text_list">Um den Sperrbildschirm darüber zu zeigen. Tippe in der Liste, die sich öffnet, auf OpenBlocker.</string>
+    <string name="access_restricted">Ist der Schalter ausgegraut? Das macht Android bei Apps, die nicht aus einem Store kommen. Tippe ihn trotzdem an und schließe die Meldung. Öffne dann hier die App-Info, tippe oben rechts auf die drei Punkte und wähle „Eingeschränkte Einstellungen zulassen“. Danach geht der Schalter.</string>
     <string name="open_app_info">App-Info öffnen</string>
     <string name="websites_only">Nur Websites sperren</string>
     <string name="allow">Erlauben</string>

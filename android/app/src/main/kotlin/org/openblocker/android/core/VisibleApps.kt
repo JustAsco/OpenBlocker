@@ -20,8 +20,8 @@ class VisibleApps {
     }
 
     /**
-     * Forgets all but the newest. For events from long ago: an app that crashed while it was on
-     * screen never left it, as far as Android reports.
+     * Forgets all but the newest. For events from long ago on Android 8 and 9: an app that crashed
+     * while it was on screen never left it, as far as they report.
      */
     fun keepNewest() {
         val newest = since.entries.lastOrNull()?.toPair()

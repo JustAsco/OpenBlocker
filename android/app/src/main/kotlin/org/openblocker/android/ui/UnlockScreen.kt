@@ -2,6 +2,7 @@ package org.openblocker.android.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -81,12 +82,15 @@ fun UnlockScreen(blocker: Blocker, state: AppState, block: Block, onClose: () ->
     }
 
     Surface(color = MaterialTheme.colorScheme.background) {
-        BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
-            // On a phone held sideways, the keyboard leaves room for little more than the text.
-            val cramped = maxHeight < 280.dp
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
+            // On a phone held sideways, the keyboard leaves room for the text field and two lines.
+            val cramped = maxHeight < 300.dp
+            Column(
+                Modifier.padding(horizontal = 16.dp, vertical = if (cramped) 4.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(if (cramped) 4.dp else 12.dp),
+            ) {
                 if (!cramped) Text(stringResource(R.string.unlock_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                Challenge(text, answer.length, correct, monospace = state.unlockText.style == UnlockStyle.RANDOM, Modifier.weight(1f))
+                Challenge(text, answer.length, correct, monospace = state.unlockText.style == UnlockStyle.RANDOM, cramped, Modifier.weight(1f))
                 val focus = remember { FocusRequester() }
                 LaunchedEffect(focus) { focus.requestFocus() }
                 OutlinedTextField(
@@ -102,13 +106,13 @@ fun UnlockScreen(blocker: Blocker, state: AppState, block: Block, onClose: () ->
                     onKeyboardAction = { if (done) unlock() else it() },
                     lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = if (cramped) 1 else 2),
                 )
-                LinearProgressIndicator(
-                    progress = { correct.toFloat() / text.length },
-                    modifier = Modifier.fillMaxWidth(),
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    drawStopIndicator = {},
-                )
                 if (!cramped) {
+                    LinearProgressIndicator(
+                        progress = { correct.toFloat() / text.length },
+                        modifier = Modifier.fillMaxWidth(),
+                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        drawStopIndicator = {},
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = onClose, Modifier.weight(1f)) { Text(stringResource(R.string.keep_blocking)) }
                         Button(
@@ -126,14 +130,15 @@ fun UnlockScreen(blocker: Blocker, state: AppState, block: Block, onClose: () ->
 
 /** The text to type: what's right so far in green, what's wrong in red, and always scrolled to where you are. */
 @Composable
-private fun Challenge(text: String, typed: Int, correct: Int, monospace: Boolean, modifier: Modifier) {
+private fun Challenge(text: String, typed: Int, correct: Int, monospace: Boolean, cramped: Boolean, modifier: Modifier) {
     val scroll = rememberScrollState()
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     var top by remember { mutableIntStateOf(0) }
     val line = layout?.getLineForOffset(correct.coerceAtMost(text.length)) ?: 0
-    LaunchedEffect(line, top) {
-        // The line before stays visible; at the start, so does the explanation.
-        val target = if (line == 0) 0f else top + (layout?.getLineTop(line - 1) ?: 0f)
+    LaunchedEffect(line, top, cramped) {
+        // The line before stays visible if there's room; at the start, so does the explanation.
+        val first = if (cramped) line else line - 1
+        val target = if (line == 0) 0f else top + (layout?.getLineTop(first) ?: 0f)
         scroll.animateScrollTo(target.toInt())
     }
 
@@ -148,14 +153,16 @@ private fun Challenge(text: String, typed: Int, correct: Int, monospace: Boolean
             append(text.substring(wrongUntil + 1))
         }
     }
-    Card(modifier) {
+    val content = @Composable {
         Column(Modifier.fillMaxWidth().verticalScroll(scroll)) {
-            Text(
-                stringResource(R.string.unlock_text),
-                Modifier.padding(bottom = 16.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant,
-            )
+            if (!cramped) {
+                Text(
+                    stringResource(R.string.unlock_text),
+                    Modifier.padding(bottom = 16.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
+                )
+            }
             Text(
                 shown,
                 Modifier.onPlaced { top = it.positionInParent().y.toInt() },
@@ -165,6 +172,7 @@ private fun Challenge(text: String, typed: Int, correct: Int, monospace: Boolean
             )
         }
     }
+    if (cramped) Box(modifier) { content() } else Card(modifier) { content() }
 }
 
 /** Refuses whatever puts in more than one character at once: pasting, dictating, a keyboard's suggestions. */

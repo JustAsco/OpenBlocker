@@ -4,6 +4,7 @@ import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.PowerManager
 import android.text.format.DateUtils
 import android.util.Log
@@ -98,11 +99,12 @@ class AppWatcher(private val context: Context, private val blocker: Blocker) {
                 when (event.eventType) {
                     UsageEvents.Event.MOVE_TO_FOREGROUND -> visible.cameToFront(app, screen, event.timeStamp)
                     UsageEvents.Event.MOVE_TO_BACKGROUND, ACTIVITY_STOPPED -> visible.left(app, screen)
+                    DEVICE_SHUTDOWN, DEVICE_STARTUP -> visible.clear()
                 }
                 readUntil = maxOf(readUntil, event.timeStamp) // the same moment is read again: there may be more to come
             }
             if (first) {
-                visible.keepNewest()
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) visible.keepNewest()
                 readUntil = maxOf(readUntil, 1)
             }
         }
@@ -114,7 +116,9 @@ class AppWatcher(private val context: Context, private val blocker: Blocker) {
         const val CHECK_ACCESS_EVERY_MS = 2_000L
         const val GONE_AFTER_MS = 1_500L
 
-        /** UsageEvents.Event.ACTIVITY_STOPPED, since Android 10. */
+        // From UsageEvents.Event. Android 8 and 9 don't report them.
         const val ACTIVITY_STOPPED = 23
+        const val DEVICE_SHUTDOWN = 26
+        const val DEVICE_STARTUP = 27
     }
 }

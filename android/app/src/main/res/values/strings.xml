@@ -128,7 +128,8 @@
     <string name="access_usage_text">To see which app is open</string>
     <string name="access_overlay">Display over other apps</string>
     <string name="access_overlay_text">To show the block screen on top of it</string>
-    <string name="access_restricted">If Android calls this a “restricted setting”: open the app info, tap the three dots at the top right and choose “Allow restricted settings”. Then try again here.</string>
+    <string name="access_overlay_text_list">To show the block screen on top of it. Tap OpenBlocker in the list that opens.</string>
+    <string name="access_restricted">Is the switch greyed out? Android does that to apps from outside a store. Tap it anyway and close the message. Then open the app info here, tap the three dots at the top right and choose “Allow restricted settings”. After that, the switch works.</string>
     <string name="open_app_info">Open app info</string>
     <string name="websites_only">Only block websites</string>
     <string name="allow">Allow</string>
