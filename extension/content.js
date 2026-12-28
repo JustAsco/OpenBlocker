@@ -215,7 +215,7 @@ function applyTileFilter(rules, subs) {
   // allowed the picked list is empty, so don't test it for truthiness.
   const channels =
     rules?.youtubeChannels && /(^|\.)youtube\.com$/.test(location.hostname)
-      ? rules.youtubeChannels.join() + ((rules.youtubeSubscriptionsNeeded ?? rules.youtubeSubscriptions) ? `|subs:${subs?.status}:${subs?.ids?.length}:${subs?.at}` : "")
+      ? JSON.stringify(rules.youtubeChannelRules ?? rules.youtubeChannels) + ((rules.youtubeSubscriptionsNeeded ?? rules.youtubeSubscriptions) ? `|subs:${subs?.status}:${subs?.ids?.length}:${subs?.at}` : "")
       : null;
   if (channels === tileRules) return;
   tileRules = channels;
