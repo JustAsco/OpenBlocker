@@ -8,6 +8,8 @@ interface CatalogSite {
   domain: string;
   name: string;
   related?: string[];
+  /** Package names of its apps, only used by the Android app. */
+  androidApps?: string[];
 }
 
 interface CatalogCategory {
@@ -19,7 +21,7 @@ interface CatalogCategory {
   /** `domain` is the app's website, used for its icon when it isn't installed. */
   /** `darkIcon`: the website icon is dark and needs a light background. */
   apps: (AppEntry & { domain?: string; darkIcon?: boolean })[];
-  /** Package names, only used by the Android app. */
+  /** Apps without a website above, only used by the Android app. */
   androidApps?: string[];
 }
 

@@ -11,13 +11,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -67,77 +66,110 @@ fun rememberNow(): Long {
     return now
 }
 
+private enum class Screen { HOME, SETUP, CONTENTS, APPS, UNLOCK }
+
 @Composable
 fun AppScreen(blocker: Blocker) {
     val state by blocker.state.collectAsStateWithLifecycle()
     val filtering by blocker.filtering.collectAsStateWithLifecycle()
     val now = rememberNow()
-    var tab by rememberSaveable { mutableIntStateOf(0) }
     val snackbar = remember { SnackbarHostState() }
-    val enable = rememberFilterPermission(snackbar)
+    val withPermission = rememberFilterPermission(snackbar)
 
-    val block = state.activeBlock(now)
-    val blocking = block != null
+    val blocking = state.isBlocking(now)
     LifecycleStartEffect(blocking) {
         if (blocking) blocker.resumeFiltering()
         onStopOrDispose {}
     }
-
-    var unlocking by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(blocking) { if (!blocking) unlocking = false } // e.g. when the time is up first
-    var pickingApps by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     LifecycleStartEffect(Unit) { // apps may have come and gone meanwhile
         val loading = scope.launch { blocker.loadApps() }
         onStopOrDispose { loading.cancel() }
     }
-    if (unlocking && block?.lock == Lock.TEXT) {
-        UnlockScreen(blocker, state, block, onClose = { unlocking = false })
-        return
-    }
-    if (pickingApps) {
-        AppPicker(blocker, state, now, onClose = { pickingApps = false })
-        return
-    }
     val context = LocalContext.current
     val access = remember(now / 1000) { AppAccess.check(context) } // granted in Android's settings
 
-    Scaffold(
+    // Where the user is: a screen, and for all but the first one the list it's about.
+    var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
+    var listId by rememberSaveable { mutableIntStateOf(0) }
+    val homeScroll = rememberScrollState()
+
+    fun open(to: Screen, id: Int = listId) {
+        listId = id
+        screen = to
+    }
+
+    fun home() {
+        blocker.update { it.tidy(System.currentTimeMillis()) }
+        screen = Screen.HOME
+    }
+
+    fun start(id: Int) = withPermission {
+        // From now, not from when the button was pressed: the permission dialogs can take a while.
+        val start = System.currentTimeMillis()
+        if (blocker.update { state -> state.edit(id) { it.start(start) } }) {
+            blocker.startFiltering()
+            home()
+        }
+    }
+
+    val list = state.list(listId)
+    val block = list?.activeBlock(now)
+    val direction = LocalLayoutDirection.current
+
+    @Composable
+    fun Frame(content: @Composable (PaddingValues) -> Unit) = Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                val colors = NavigationBarItemDefaults.colors(selectedTextColor = MaterialTheme.colorScheme.primary)
-                NavigationBarItem(
-                    selected = tab == 0,
-                    onClick = { tab = 0 },
-                    icon = { Icon(painterResource(R.drawable.ic_shield), null) },
-                    label = { Text(stringResource(R.string.tab_block)) },
-                    colors = colors,
-                )
-                NavigationBarItem(
-                    selected = tab == 1,
-                    onClick = { tab = 1 },
-                    icon = { Icon(painterResource(R.drawable.ic_list), null) },
-                    label = { Text(stringResource(R.string.tab_list)) },
-                    colors = colors,
-                )
-            }
-        },
     ) { insets ->
-        val direction = LocalLayoutDirection.current
-        val padding = PaddingValues(
-            start = insets.calculateStartPadding(direction) + 16.dp,
-            end = insets.calculateEndPadding(direction) + 16.dp,
-            top = 16.dp,
-            bottom = insets.calculateBottomPadding() + 24.dp,
-        )
         // Outside of what scrolls, so nothing shows through behind the clock.
-        Box(Modifier.padding(top = insets.calculateTopPadding())) {
-            when (tab) {
-                0 -> HomeScreen(blocker, state, filtering, access, now, padding, enable, onChoose = { tab = 1 }, onUnlock = { unlocking = true })
-                else -> BlockListScreen(blocker, state, access, now, padding, onPickApps = { pickingApps = true })
-            }
+        Box(Modifier.padding(top = insets.calculateTopPadding()).consumeWindowInsets(insets)) {
+            content(
+                PaddingValues(
+                    start = insets.calculateStartPadding(direction) + 16.dp,
+                    end = insets.calculateEndPadding(direction) + 16.dp,
+                    top = 16.dp,
+                    bottom = insets.calculateBottomPadding() + 16.dp,
+                ),
+            )
+        }
+    }
+
+    when {
+        screen == Screen.UNLOCK && list != null && block?.lock == Lock.TEXT -> UnlockScreen(blocker, list, block, onClose = ::home)
+        screen == Screen.APPS && list != null -> AppPicker(blocker, list, now, onClose = { open(Screen.CONTENTS) })
+        screen == Screen.CONTENTS && list != null -> Frame { padding ->
+            ContentsScreen(
+                blocker, list, access, now, padding,
+                onPickApps = { open(Screen.APPS) },
+                onClose = { if (block != null || list.isEmpty) home() else open(Screen.SETUP) },
+            )
+        }
+        screen == Screen.SETUP && list != null && block == null -> Frame { padding ->
+            SetupScreen(
+                blocker, list, access, now, padding,
+                possible = remember(now / 2000) { blocker.privateDnsProvider() } == null,
+                onChoose = { open(Screen.CONTENTS) },
+                onStart = { start(list.id) },
+                onDelete = {
+                    blocker.update { it.remove(list.id, System.currentTimeMillis()) }
+                    home()
+                },
+                onClose = ::home,
+            )
+        }
+        else -> Frame { padding ->
+            HomeScreen(
+                blocker, state, filtering, access, now, padding, homeScroll,
+                onTurnBackOn = { withPermission(blocker::startFiltering) },
+                onNew = {
+                    if (blocker.update { it.tidy(System.currentTimeMillis()).add() }) open(Screen.CONTENTS, blocker.state.value.lists.last().id)
+                },
+                onSetUp = { open(Screen.SETUP, it) },
+                onContents = { open(Screen.CONTENTS, it) },
+                onStart = ::start,
+                onUnlock = { open(Screen.UNLOCK, it) },
+            )
         }
     }
 }

@@ -19,7 +19,7 @@ class CatalogTest {
         }
         assertNull("parts of websites can't be blocked here", catalog.category("shorts"))
         assertNotNull("apps only", catalog.category("browsers"))
-        assertTrue("the default is there", catalog.category(AppState().categories.single()) != null)
+        assertTrue("the default is there", AppState().lists.single().categories.all { catalog.category(it) != null })
     }
 
     @Test
@@ -29,13 +29,13 @@ class CatalogTest {
 
     @Test
     fun `categories include apps`() {
-        fun blocks(category: String, app: String, isGame: Boolean = false) = AppState(categories = setOf(category)).blocksApp(app, isGame, catalog)
+        fun blocks(category: String, app: String, isGame: Boolean = false) = BlockList(1, categories = setOf(category)).blocksApp(app, isGame, catalog)
         assertTrue(blocks("social", "com.instagram.android"))
         assertTrue(blocks("chat", "com.whatsapp"))
         assertFalse(blocks("social", "com.whatsapp"))
         assertTrue("every game", blocks("gaming", "com.some.game", isGame = true))
         assertFalse(blocks("social", "com.some.game", isGame = true))
-        assertTrue("chosen by the user", AppState(categories = emptySet(), apps = setOf("com.a")).blocksApp("com.a", false, catalog))
+        assertTrue("chosen by the user", BlockList(1, apps = setOf("com.a")).blocksApp("com.a", false, catalog))
     }
 
     @Test
@@ -49,7 +49,29 @@ class CatalogTest {
 
     @Test
     fun `related domains are included`() {
-        val domains = AppState(categories = setOf("video")).domains(catalog)
+        val domains = BlockList(1, categories = setOf("video")).domains(catalog)
         assertTrue("youtube.com" in domains && "youtu.be" in domains)
+    }
+
+    @Test
+    fun `a service is a website and its app`() {
+        val list = BlockList(1, services = setOf("instagram.com"))
+        assertTrue("instagram.com" in list.domains(catalog))
+        assertTrue(list.blocksApp("com.instagram.android", false, catalog))
+        assertFalse(list.blocksApp("com.facebook.katana", false, catalog))
+        assertEquals("counted as one, whatever else belongs to it", 1, list.websites(catalog).size)
+
+        val ids = catalog.categories.flatMap { it.services }.map { it.id }
+        assertEquals("each in one category", ids.size, ids.toSet().size)
+        assertEquals("gone from the catalog, but still blocked", setOf("gone.com"), BlockList(1, services = setOf("gone.com")).domains(catalog))
+    }
+
+    @Test
+    fun `finds services by name and address`() {
+        fun find(text: String) = catalog.search(text).map { it.id }
+        assertEquals("instagram.com", find("insta").first())
+        assertEquals("youtube.com", find(" YouTube ").first())
+        assertEquals("the best match first", "x.com", find("x").first())
+        assertTrue(find("").isEmpty() && find("no such thing").isEmpty())
     }
 }

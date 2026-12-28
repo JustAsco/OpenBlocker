@@ -11,6 +11,10 @@
           "name": "Instagram",
           "related": [
             "cdninstagram.com"
+          ],
+          "androidApps": [
+            "com.instagram.android",
+            "com.instagram.lite"
           ]
         },
         {
@@ -19,6 +23,9 @@
           "related": [
             "tiktokcdn.com",
             "tiktokv.com"
+          ],
+          "androidApps": [
+            "com.zhiliaoapp.musically"
           ]
         },
         {
@@ -27,6 +34,10 @@
           "related": [
             "fb.com",
             "fbcdn.net"
+          ],
+          "androidApps": [
+            "com.facebook.katana",
+            "com.facebook.lite"
           ]
         },
         {
@@ -36,6 +47,9 @@
             "twitter.com",
             "t.co",
             "twimg.com"
+          ],
+          "androidApps": [
+            "com.twitter.android"
           ]
         },
         {
@@ -45,59 +59,69 @@
             "redd.it",
             "redditmedia.com",
             "old.reddit.com"
+          ],
+          "androidApps": [
+            "com.reddit.frontpage"
           ]
         },
         {
           "domain": "snapchat.com",
-          "name": "Snapchat"
+          "name": "Snapchat",
+          "androidApps": [
+            "com.snapchat.android"
+          ]
         },
         {
           "domain": "linkedin.com",
-          "name": "LinkedIn"
+          "name": "LinkedIn",
+          "androidApps": [
+            "com.linkedin.android"
+          ]
         },
         {
           "domain": "pinterest.com",
-          "name": "Pinterest"
+          "name": "Pinterest",
+          "androidApps": [
+            "com.pinterest"
+          ]
         },
         {
           "domain": "tumblr.com",
-          "name": "Tumblr"
+          "name": "Tumblr",
+          "androidApps": [
+            "com.tumblr"
+          ]
         },
         {
           "domain": "threads.net",
-          "name": "Threads"
+          "name": "Threads",
+          "androidApps": [
+            "com.instagram.barcelona"
+          ]
         },
         {
           "domain": "bsky.app",
-          "name": "Bluesky"
+          "name": "Bluesky",
+          "androidApps": [
+            "xyz.blueskyweb.app"
+          ]
         },
         {
           "domain": "9gag.com",
-          "name": "9GAG"
+          "name": "9GAG",
+          "androidApps": [
+            "com.ninegag.android.app"
+          ]
         },
         {
           "domain": "imgur.com",
-          "name": "Imgur"
+          "name": "Imgur",
+          "androidApps": [
+            "com.imgur.mobile"
+          ]
         }
       ],
-      "apps": [],
-      "androidApps": [
-        "com.instagram.android",
-        "com.instagram.lite",
-        "com.zhiliaoapp.musically",
-        "com.facebook.katana",
-        "com.facebook.lite",
-        "com.twitter.android",
-        "com.reddit.frontpage",
-        "com.snapchat.android",
-        "com.linkedin.android",
-        "com.pinterest",
-        "com.tumblr",
-        "com.instagram.barcelona",
-        "xyz.blueskyweb.app",
-        "com.ninegag.android.app",
-        "com.imgur.mobile"
-      ]
+      "apps": []
     },
     {
       "id": "video",
@@ -112,6 +136,9 @@
             "youtu.be",
             "ytimg.com",
             "youtube-nocookie.com"
+          ],
+          "androidApps": [
+            "com.google.android.youtube"
           ]
         },
         {
@@ -119,43 +146,73 @@
           "name": "Netflix",
           "related": [
             "nflxvideo.net"
+          ],
+          "androidApps": [
+            "com.netflix.mediaclient"
           ]
         },
         {
           "domain": "twitch.tv",
-          "name": "Twitch"
+          "name": "Twitch",
+          "androidApps": [
+            "tv.twitch.android.app"
+          ]
         },
         {
           "domain": "primevideo.com",
-          "name": "Prime Video"
+          "name": "Prime Video",
+          "androidApps": [
+            "com.amazon.avod.thirdpartyclient"
+          ]
         },
         {
           "domain": "disneyplus.com",
-          "name": "Disney+"
+          "name": "Disney+",
+          "androidApps": [
+            "com.disney.disneyplus"
+          ]
         },
         {
           "domain": "hulu.com",
-          "name": "Hulu"
+          "name": "Hulu",
+          "androidApps": [
+            "com.hulu.plus"
+          ]
         },
         {
           "domain": "max.com",
-          "name": "Max"
+          "name": "Max",
+          "androidApps": [
+            "com.wbd.stream"
+          ]
         },
         {
           "domain": "crunchyroll.com",
-          "name": "Crunchyroll"
+          "name": "Crunchyroll",
+          "androidApps": [
+            "com.crunchyroll.crunchyroid"
+          ]
         },
         {
           "domain": "vimeo.com",
-          "name": "Vimeo"
+          "name": "Vimeo",
+          "androidApps": [
+            "com.vimeo.android.videoapp"
+          ]
         },
         {
           "domain": "kick.com",
-          "name": "Kick"
+          "name": "Kick",
+          "androidApps": [
+            "com.kick.mobile"
+          ]
         },
         {
           "domain": "dailymotion.com",
-          "name": "Dailymotion"
+          "name": "Dailymotion",
+          "androidApps": [
+            "com.dailymotion.dailymotion"
+          ]
         }
       ],
       "apps": [
@@ -169,19 +226,6 @@
           "exe": "Netflix.exe",
           "domain": "netflix.com"
         }
-      ],
-      "androidApps": [
-        "com.google.android.youtube",
-        "com.netflix.mediaclient",
-        "tv.twitch.android.app",
-        "com.amazon.avod.thirdpartyclient",
-        "com.disney.disneyplus",
-        "com.hulu.plus",
-        "com.wbd.stream",
-        "com.crunchyroll.crunchyroid",
-        "com.vimeo.android.videoapp",
-        "com.kick.mobile",
-        "com.dailymotion.dailymotion"
       ]
     },
     {
@@ -234,6 +278,9 @@
           "name": "Steam Store",
           "related": [
             "steamcommunity.com"
+          ],
+          "androidApps": [
+            "com.valvesoftware.android.steam.community"
           ]
         },
         {
@@ -242,15 +289,24 @@
         },
         {
           "domain": "roblox.com",
-          "name": "Roblox"
+          "name": "Roblox",
+          "androidApps": [
+            "com.roblox.client"
+          ]
         },
         {
           "domain": "chess.com",
-          "name": "Chess.com"
+          "name": "Chess.com",
+          "androidApps": [
+            "com.chess"
+          ]
         },
         {
           "domain": "lichess.org",
-          "name": "Lichess"
+          "name": "Lichess",
+          "androidApps": [
+            "org.lichess.mobileV2"
+          ]
         },
         {
           "domain": "poki.com",
@@ -347,12 +403,6 @@
           "exe": "Overwatch.exe",
           "domain": "overwatch.blizzard.com"
         }
-      ],
-      "androidApps": [
-        "com.valvesoftware.android.steam.community",
-        "com.roblox.client",
-        "com.chess",
-        "org.lichess.mobileV2"
       ]
     },
     {
@@ -367,34 +417,55 @@
         },
         {
           "domain": "cnn.com",
-          "name": "CNN"
+          "name": "CNN",
+          "androidApps": [
+            "com.cnn.mobile.android.phone"
+          ]
         },
         {
           "domain": "bbc.com",
           "name": "BBC",
           "related": [
             "bbc.co.uk"
+          ],
+          "androidApps": [
+            "bbc.mobile.news.ww"
           ]
         },
         {
           "domain": "nytimes.com",
-          "name": "New York Times"
+          "name": "New York Times",
+          "androidApps": [
+            "com.nytimes.android"
+          ]
         },
         {
           "domain": "theguardian.com",
-          "name": "The Guardian"
+          "name": "The Guardian",
+          "androidApps": [
+            "com.guardian"
+          ]
         },
         {
           "domain": "foxnews.com",
-          "name": "Fox News"
+          "name": "Fox News",
+          "androidApps": [
+            "com.foxnews.android"
+          ]
         },
         {
           "domain": "spiegel.de",
-          "name": "Der Spiegel"
+          "name": "Der Spiegel",
+          "androidApps": [
+            "de.spiegel.android.app.spon"
+          ]
         },
         {
           "domain": "bild.de",
-          "name": "BILD"
+          "name": "BILD",
+          "androidApps": [
+            "com.netbiscuits.bild.android"
+          ]
         },
         {
           "domain": "theverge.com",
@@ -406,20 +477,13 @@
         },
         {
           "domain": "quora.com",
-          "name": "Quora"
+          "name": "Quora",
+          "androidApps": [
+            "com.quora.android"
+          ]
         }
       ],
-      "apps": [],
-      "androidApps": [
-        "com.cnn.mobile.android.phone",
-        "bbc.mobile.news.ww",
-        "com.nytimes.android",
-        "com.guardian",
-        "com.foxnews.android",
-        "de.spiegel.android.app.spon",
-        "com.netbiscuits.bild.android",
-        "com.quora.android"
-      ]
+      "apps": []
     },
     {
       "id": "shopping",
@@ -433,6 +497,9 @@
           "related": [
             "amazon.de",
             "amazon.co.uk"
+          ],
+          "androidApps": [
+            "com.amazon.mShop.android.shopping"
           ]
         },
         {
@@ -440,42 +507,51 @@
           "name": "eBay",
           "related": [
             "ebay.de"
+          ],
+          "androidApps": [
+            "com.ebay.mobile"
           ]
         },
         {
           "domain": "aliexpress.com",
-          "name": "AliExpress"
+          "name": "AliExpress",
+          "androidApps": [
+            "com.alibaba.aliexpresshd"
+          ]
         },
         {
           "domain": "temu.com",
-          "name": "Temu"
+          "name": "Temu",
+          "androidApps": [
+            "com.einnovation.temu"
+          ]
         },
         {
           "domain": "shein.com",
-          "name": "SHEIN"
+          "name": "SHEIN",
+          "androidApps": [
+            "com.zzkko"
+          ]
         },
         {
           "domain": "etsy.com",
-          "name": "Etsy"
+          "name": "Etsy",
+          "androidApps": [
+            "com.etsy.android"
+          ]
         },
         {
           "domain": "zalando.com",
           "name": "Zalando",
           "related": [
             "zalando.de"
+          ],
+          "androidApps": [
+            "de.zalando.mobile"
           ]
         }
       ],
-      "apps": [],
-      "androidApps": [
-        "com.amazon.mShop.android.shopping",
-        "com.ebay.mobile",
-        "com.alibaba.aliexpresshd",
-        "com.einnovation.temu",
-        "com.zzkko",
-        "com.etsy.android",
-        "de.zalando.mobile"
-      ]
+      "apps": []
     },
     {
       "id": "chat",
@@ -489,19 +565,32 @@
           "related": [
             "discord.gg",
             "discordapp.com"
+          ],
+          "androidApps": [
+            "com.discord"
           ]
         },
         {
           "domain": "web.whatsapp.com",
-          "name": "WhatsApp Web"
+          "name": "WhatsApp Web",
+          "androidApps": [
+            "com.whatsapp",
+            "com.whatsapp.w4b"
+          ]
         },
         {
           "domain": "web.telegram.org",
-          "name": "Telegram Web"
+          "name": "Telegram Web",
+          "androidApps": [
+            "org.telegram.messenger"
+          ]
         },
         {
           "domain": "messenger.com",
-          "name": "Messenger"
+          "name": "Messenger",
+          "androidApps": [
+            "com.facebook.orca"
+          ]
         }
       ],
       "apps": [
@@ -537,12 +626,7 @@
         }
       ],
       "androidApps": [
-        "com.discord",
-        "org.telegram.messenger",
-        "com.whatsapp",
-        "com.whatsapp.w4b",
-        "org.thoughtcrime.securesms",
-        "com.facebook.orca"
+        "org.thoughtcrime.securesms"
       ]
     },
     {
@@ -553,15 +637,24 @@
       "sites": [
         {
           "domain": "open.spotify.com",
-          "name": "Spotify Web"
+          "name": "Spotify Web",
+          "androidApps": [
+            "com.spotify.music"
+          ]
         },
         {
           "domain": "soundcloud.com",
-          "name": "SoundCloud"
+          "name": "SoundCloud",
+          "androidApps": [
+            "com.soundcloud.android"
+          ]
         },
         {
           "domain": "music.youtube.com",
-          "name": "YouTube Music"
+          "name": "YouTube Music",
+          "androidApps": [
+            "com.google.android.apps.youtube.music"
+          ]
         }
       ],
       "apps": [
@@ -570,11 +663,6 @@
           "exe": "Spotify.exe",
           "domain": "spotify.com"
         }
-      ],
-      "androidApps": [
-        "com.spotify.music",
-        "com.soundcloud.android",
-        "com.google.android.apps.youtube.music"
       ]
     },
     {

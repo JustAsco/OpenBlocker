@@ -17,6 +17,7 @@ import org.json.JSONException
 import org.openblocker.android.apps.InstalledApp
 import org.openblocker.android.apps.InstalledApps
 import org.openblocker.android.core.AppState
+import org.openblocker.android.core.BlockList
 import org.openblocker.android.core.Catalog
 import org.openblocker.android.core.UnlockTexts
 import org.openblocker.android.vpn.BlockerVpnService
@@ -50,14 +51,14 @@ class Blocker(private val context: Context) {
     /** Looks which apps are installed. Takes a moment. */
     suspend fun loadApps() = withContext(Dispatchers.IO) { _apps.value = installed.all() }
 
-    /** Those of [all] that [state] blocks. */
-    fun blockedApps(state: AppState, all: List<InstalledApp>): List<InstalledApp> =
-        all.filter { state.blocksApp(it.packageName, it.isGame, catalog) }
+    /** Those of [all] that are on one of the [lists]. */
+    fun blockedApps(lists: List<BlockList>, all: List<InstalledApp>): List<InstalledApp> =
+        all.filter { app -> lists.any { it.blocksApp(app.packageName, app.isGame, catalog) } }
 
     private fun asset(name: String): String = context.assets.open(name).bufferedReader().use { it.readText() }
 
     private fun load(): AppState = try {
-        AppState.fromJson(file.readFully().decodeToString())
+        AppState.fromJson(file.readFully().decodeToString()).tidy(System.currentTimeMillis())
     } catch (_: FileNotFoundException) {
         AppState()
     } catch (e: JSONException) {
@@ -82,13 +83,19 @@ class Blocker(private val context: Context) {
         return true
     }
 
+    /** Changes one list; false if a locked block forbids it. */
+    fun edit(id: Int, change: (BlockList) -> BlockList?): Boolean = update { it.edit(id, change) }
+
+    /** Someone who picks an app wants to block apps after all. */
+    fun addApp(id: Int, app: String): Boolean = update { state -> state.edit(id) { it.addApp(app) }?.copy(websitesOnly = false) }
+
     /**
      * Starts the filter if a block is running. Needs the VPN permission: [VpnService.prepare] must
      * have returned null. (Not checked here on every call, because asking makes Android stop
      * another VPN that is running.)
      */
     fun startFiltering() {
-        if (state.value.activeBlock(System.currentTimeMillis()) == null) return
+        if (!state.value.isBlocking(System.currentTimeMillis())) return
         ContextCompat.startForegroundService(context, BlockerVpnService.intent(context))
     }
 
